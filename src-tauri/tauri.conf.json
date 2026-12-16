@@ -32,7 +32,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/OWNER/luatools/releases/latest/download/latest.json"
+        "https://github.com/EElxtee/luatools/releases/latest/download/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA4NTMxMDAyNzlBRTQwNDUKUldSRlFLNTVBaEJUQ0x2NjVncDUvRkpiemhkclVDWTdwOEZlRVN0M1ZNbFk0WUwwSWlBSGtIUnUK",
       "windows": {
