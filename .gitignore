@@ -1,0 +1,21 @@
+# Build output
+dist/
+node_modules/
+
+# Rust
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Local secrets: the updater private key never enters the repo.
+*.key
+*.key.pub
+.env
+.env.*
+
+# Generated update manifest, produced by scripts/release.mjs
+releases/
+
+# Noise
+*.log
+.DS_Store
+Thumbs.db

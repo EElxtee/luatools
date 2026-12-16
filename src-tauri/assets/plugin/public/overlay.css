@@ -1,0 +1,279 @@
+/* Steam app page bar. Everything is sized in remless px against Steam's 16px
+ * root so the client's own zoom keeps working: the whole bar scales with it. */
+.luatools-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 12px 0;
+  margin: 0;
+  position: relative;
+  z-index: 4;
+  font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
+}
+
+/* The pill that holds the buttons: one glass slab, the buttons are its
+   segments. Reads as a single control instead of two floating rectangles. */
+.luatools-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(14, 18, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 12px 28px -16px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+
+.luatools-bar--floating {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  top: auto;
+  left: auto;
+  padding: 0;
+  z-index: 900;
+}
+
+/* Sits on the same line as the app title, right after the name. */
+.luatools-bar--inline {
+  display: inline-flex;
+  flex: 0 0 auto;
+  vertical-align: middle;
+  padding: 0;
+  margin: 0 0 0 14px;
+  transform: translateY(-1px);
+}
+
+/* One row, always: the name shrinks with an ellipsis, the bar keeps its width.
+   Without this a long name wraps and drops the bar onto a second line. */
+.luatools-title-row {
+  display: flex !important;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.luatools-title-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.luatools-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #ccd7e2;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.luatools-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.luatools-btn:active {
+  transform: scale(0.97);
+}
+
+.luatools-btn:focus-visible {
+  outline: 2px solid rgba(108, 184, 236, 0.85);
+  outline-offset: 2px;
+}
+
+.luatools-ico {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  align-items: center;
+  justify-content: center;
+}
+
+.luatools-ico svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+/* The check icon only exists for the "already added" state. Class selectors on
+   the svg itself, so they outrank the generic .luatools-ico svg rule. */
+.luatools-ico svg.luatools-ico-check,
+.luatools-btn.is-done .luatools-ico svg.luatools-ico-plus {
+  display: none;
+}
+
+.luatools-btn.is-done .luatools-ico svg.luatools-ico-check {
+  display: block;
+}
+
+.luatools-btn--add {
+  color: #bfe3ff;
+  background: linear-gradient(
+    180deg,
+    rgba(102, 192, 244, 0.18) 0%,
+    rgba(102, 192, 244, 0.09) 100%
+  );
+}
+
+.luatools-btn--add:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(102, 192, 244, 0.3) 0%,
+    rgba(102, 192, 244, 0.16) 100%
+  );
+  color: #ffffff;
+}
+
+.luatools-btn.is-busy {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.luatools-btn.is-busy .luatools-ico {
+  display: none;
+}
+
+.luatools-btn.is-busy::after {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid rgba(195, 227, 251, 0.3);
+  border-top-color: #cfe8fb;
+  border-radius: 50%;
+  animation: luatools-spin 700ms linear infinite;
+}
+
+.luatools-btn.is-done {
+  color: #9ff0c6;
+  background: rgba(56, 178, 126, 0.16);
+}
+
+.luatools-btn.is-done:hover {
+  background: rgba(56, 178, 126, 0.26);
+  color: #c9ffe4;
+}
+
+@keyframes luatools-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.luatools-btn--icon {
+  width: 28px;
+  padding: 0;
+}
+
+.luatools-btn.is-hidden {
+  display: none;
+}
+
+.luatools-btn--remove {
+  color: #93a1af;
+}
+
+.luatools-btn--remove:hover {
+  background: rgba(255, 90, 95, 0.16);
+  color: #ffb3b7;
+}
+
+/* Armed state of the delete: the second press is the one that acts. */
+.luatools-btn--remove.is-armed,
+.luatools-btn--remove.is-armed:hover {
+  background: rgba(255, 90, 95, 0.24);
+  color: #ffd4d7;
+}
+
+/* Feedback rides beside the pill as its own chip: the button never changes
+   width while a job is running, so the title doesn't shift under it. */
+.luatools-state {
+  font-size: 11.5px;
+  line-height: 1;
+  color: #c6d3e0;
+  max-width: 26rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+  pointer-events: none;
+}
+
+.luatools-state:empty {
+  display: none;
+}
+
+.luatools-state.is-busy,
+.luatools-state.is-ok,
+.luatools-state.is-bad {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.luatools-state.is-ok {
+  color: #8fe0b5;
+}
+
+.luatools-state.is-bad {
+  color: #ff9aa1;
+}
+
+/* New library playbar: bar and size stat sit in the visible status row. */
+.luatools-bar--stats {
+  align-self: center;
+  margin: 0 0 0 8px;
+  transform: none;
+}
+
+.luatools-bar--stats .luatools-btn {
+  height: 26px;
+  font-size: 12px;
+  padding: 0 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luatools-btn,
+  .luatools-state {
+    transition: none;
+  }
+}

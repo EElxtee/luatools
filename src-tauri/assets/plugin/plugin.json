@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SteamClientHomebrew/Millennium/main/src/sys/plugin-schema.json",
+  "name": "luatools",
+  "common_name": "LuaTools",
+  "description": "LuaTools Steam plugin: aggiunge i giochi con un click dalla pagina del gioco.",
+  "version": "2.3.0",
+  "useBackend": true,
+  "backendType": "lua",
+  "include": ["public"]
+}
