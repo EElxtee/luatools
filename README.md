@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" width="128" alt="LuaTools" />
+  <img src="docs/logo.png" width="155" alt="LuaTools" />
 </p>
 
 <h1 align="center">LuaTools</h1>
