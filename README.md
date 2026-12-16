@@ -136,6 +136,27 @@ statico) e quella riga va puntata lì.
 <Steam>\steamapps\appmanifest_*.acf   stato delle installazioni
 ```
 
+## Contributors
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="160">
+      <a href="https://github.com/EElxtee">
+        <img src="https://github.com/EElxtee.png" width="72" alt="EElxtee" /><br />
+        <sub><b>EElxtee</b></sub>
+      </a><br />
+      <sub>ideazione, prodotto, design, test sul campo</sub>
+    </td>
+    <td align="center" valign="top" width="160">
+      <a href="https://github.com/deepseek-ai">
+        <img src="https://github.com/deepseek-ai.png" width="72" alt="DeepSeek" /><br />
+        <sub><b>DeepSeek</b></sub>
+      </a><br />
+      <sub>pair programming: codice Rust e React, revisione, debug</sub>
+    </td>
+  </tr>
+</table>
+
 ## Licenza
 
 [MIT](LICENSE) © 2026 ofx
