@@ -2,6 +2,7 @@ import { Sidebar } from "@/components/sidebar";
 import { LanguageGate } from "@/components/language-gate";
 import { Splash } from "@/components/splash";
 import { TitleBar } from "@/components/titlebar";
+import { UpdatePrompt } from "@/components/update-prompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProvider, useApp } from "@/lib/app-context";
 import { appearanceUrl } from "@/lib/api";
@@ -142,6 +143,7 @@ function Shell() {
       </div>
       <Splash ready={snap.version !== ""} />
       <LanguageGate />
+      <UpdatePrompt />
     </TooltipProvider>
   );
 }

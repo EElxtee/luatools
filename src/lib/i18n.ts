@@ -61,6 +61,12 @@ const EN: Record<string, string> = {
   "non installato": "not installed",
   "API locale": "Local API",
   Aggiornamenti: "Updates",
+  "Aggiornamento disponibile": "Update available",
+  "La versione v{version} è pronta: installala e LuaTools si riavvia.":
+    "Version v{version} is ready: install it and LuaTools restarts.",
+  "Aggiorna ora": "Update now",
+  Dopo: "Later",
+  "Installazione in corso...": "Installing...",
   "Cerca aggiornamenti": "Check for updates",
   "Installa v": "Install v",
   "Installazione…": "Installing…",
