@@ -293,7 +293,7 @@ export function SettingsPage() {
     try {
       const cookie = await luatoolsLogin();
       setDraft((current) => ({ ...current, luatoolsCookie: cookie }));
-      toast(t("lua.tools collegato"), 3);
+      toast(t("lua.tools collegato"), 1);
     } catch (error) {
       toast(String(error), 3);
     } finally {

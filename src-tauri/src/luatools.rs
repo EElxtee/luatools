@@ -77,29 +77,24 @@ pub fn lua_for(appid: u32, cookie: &str) -> Result<String, String> {
 /// visitor's cookie. It never proves the game itself, only the login.
 const PROBE_APPID: u32 = 4115450;
 
-/// Whether the cookie carries a logged-in session: the download route answers
-/// anything but 401 once the request is authenticated.
+/// Whether the cookie carries a logged-in session: an authenticated download
+/// probe answers 404 for a foreign UUID and 200 for the real fix, while a
+/// visitor's cookie gets 401 everywhere. Only the 200 proves the session.
 pub fn session_ok(cookie: &str) -> bool {
     let agent = agent();
     let Ok(page) = get(&agent, &format!("{BASE}/fixes/{PROBE_APPID}"), cookie) else {
         return false;
     };
-    let ids = fix_ids(&page);
-    for id in ids {
+    fix_ids(&page).into_iter().any(|id| {
         let url = format!("{BASE}/api/denuvo/download?fix={id}&slot=manifest");
-        let call = agent
+        agent
             .get(&url)
             .set("User-Agent", UA)
+            .set("Referer", &format!("{BASE}/fixes"))
             .set("Cookie", cookie)
-            .call();
-        match call {
-            Ok(_) => return true,
-            Err(ureq::Error::Status(401, _)) => {}
-            Err(ureq::Error::Status(_, _)) => return true,
-            Err(_) => return true,
-        }
-    }
-    false
+            .call()
+            .is_ok()
+    })
 }
 
 #[cfg(test)]

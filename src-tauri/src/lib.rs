@@ -1289,47 +1289,80 @@ async fn luatools_login(
 ) -> Result<String, String> {
     use tauri::{WebviewUrl, WebviewWindowBuilder};
 
+    // Replace a leftover window from an interrupted attempt so the label is free.
+    if let Some(stale) = app.get_webview_window("luatools-login") {
+        let _ = stale.close();
+    }
+
+    let login_url: tauri::Url = "https://lua.tools/"
+        .parse()
+        .map_err(|e| format!("{e:?}"))?;
+
+    // Start blank, drop any session cookie the shared WebView2 profile kept
+    // from the previous login, then load the page: otherwise the old cookie
+    // passes the probe and the window closes before the page is clickable.
     let window = WebviewWindowBuilder::new(
         &app,
         "luatools-login",
-        WebviewUrl::External("https://lua.tools/".parse().map_err(|e| format!("{e:?}"))?),
+        WebviewUrl::External("about:blank".parse().map_err(|e| format!("{e:?}"))?),
     )
     .title("lua.tools")
     .inner_size(560.0, 780.0)
     .build()
     .map_err(|e| e.to_string())?;
 
-    let (tx, rx) = std::sync::mpsc::channel::<String>();
+    let (tx, rx) = std::sync::mpsc::channel::<Option<String>>();
     let probe = window.clone();
+    let handle = app.clone();
     std::thread::spawn(move || {
+        if let Ok(cookies) = probe.cookies() {
+            for cookie in cookies {
+                let domain = cookie.domain().unwrap_or_default();
+                if domain.contains("lua.tools") && cookie.name().contains("auth-token") {
+                    let _ = probe.delete_cookie(cookie);
+                }
+            }
+        }
+        let _ = probe.navigate(login_url);
+
         let deadline = Instant::now() + Duration::from_secs(300);
+        let mut checked = String::new();
         while Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(800));
+            // The user closed the window themselves: stop waiting right away.
+            if handle.get_webview_window("luatools-login").is_none() {
+                let _ = tx.send(None);
+                return;
+            }
             let Ok(cookies) = probe.cookies() else {
                 continue;
             };
-            if let Some(header) = session_cookie(&cookies) {
-                let _ = tx.send(header);
+            let Some(header) = session_cookie(&cookies) else {
+                continue;
+            };
+            // A token cookie can already sit in the store (expired session,
+            // PKCE verifier): only the download route proves a real login, so
+            // validate before closing the window or the user never gets to try.
+            if header == checked {
+                continue;
+            }
+            checked = header.clone();
+            if crate::luatools::session_ok(&header) {
+                let _ = tx.send(Some(header));
                 return;
             }
         }
     });
 
     let header = match rx.recv_timeout(Duration::from_secs(310)) {
-        Ok(header) => header,
+        Ok(Some(header)) => header,
+        Ok(None) => return Err("accesso non completato".to_string()),
         Err(_) => {
             let _ = window.close();
             return Err("accesso non completato".to_string());
         }
     };
     let _ = window.close();
-
-    // A cookie is not a session: only the download route can tell them apart,
-    // and a dead one would fail every later import with a message far from the
-    // click that caused it.
-    if !crate::luatools::session_ok(&header) {
-        return Err("accesso non rilevato: rifai il login e aspetta la libreria".to_string());
-    }
 
     let mut settings = {
         let inner = state.inner.lock().map_err(|_| "stato non disponibile")?;
