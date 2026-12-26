@@ -28,7 +28,7 @@ export function LanguageGate() {
   }
 
   return (
-    <div className="fixed inset-0 z-[280] flex items-center justify-center bg-[#0a0a0f]/96 backdrop-blur-2xl">
+    <div className="fixed inset-0 z-[280] flex items-center justify-center bg-background/95 backdrop-blur-2xl">
       <div className="splash-glow splash-glow-a pointer-events-none absolute inset-0 opacity-60" />
       <div className="relative flex w-[560px] max-w-[calc(100vw-48px)] flex-col items-center">
         <img

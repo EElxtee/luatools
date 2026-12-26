@@ -21,24 +21,22 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex h-full min-h-[220px] flex-col items-center justify-center gap-2.5 px-6 text-center",
+        "flex h-full min-h-[220px] flex-col items-center justify-center gap-1.5 px-6 text-center",
         className,
       )}
     >
-      <span className="flex size-[42px] items-center justify-center rounded-xl border border-border bg-surface-2">
-        <Icon className="size-[18px] text-faint" strokeWidth={1.8} />
+      <span className="mb-2 flex size-[42px] items-center justify-center rounded-xl border border-border bg-surface-2">
+        <Icon className="size-[18px] text-faint" strokeWidth={1.7} />
       </span>
-      <span className="text-[13px] font-semibold text-foreground/85">
-        {title}
-      </span>
-      <span className="max-w-[300px] text-[11.5px] leading-relaxed text-faint">
+      <span className="text-[13px] font-semibold text-foreground">{title}</span>
+      <span className="max-w-[320px] text-[11.5px] leading-relaxed text-muted-foreground">
         {body}
       </span>
       {action ? (
         <Button
           variant="outline"
           size="sm"
-          className="mt-1.5 h-8 border-border bg-surface-2/60 text-[12px]"
+          className="mt-2 h-8 text-[12px]"
           onClick={onAction}
         >
           {action}

@@ -76,14 +76,14 @@ export function Poster({
       );
     }
     return (
-      <div className="flex size-full flex-col items-center justify-center gap-2 bg-[radial-gradient(120%_90%_at_50%_0%,#262a35_0%,#171a20_60%,#12141a_100%)] px-2.5 text-center">
-        <span className="flex size-7 items-center justify-center rounded-md border border-white/[0.06] bg-white/[0.04]">
+      <div className="flex size-full flex-col items-center justify-center gap-2 bg-[linear-gradient(180deg,#15181e_0%,#0d0f13_100%)] px-2.5 text-center">
+        <span className="flex size-7 items-center justify-center rounded-md border border-border bg-surface-2">
           <ImageOff className="size-3.5 text-faint" strokeWidth={1.7} />
         </span>
         <span className="line-clamp-3 text-[11px] leading-snug font-medium text-muted-foreground">
           {game.title}
         </span>
-        <span className="font-mono text-[9.5px] text-faint/70">{game.appid}</span>
+        <span className="font-mono text-[9.5px] text-faint">{game.appid}</span>
       </div>
     );
   }
@@ -130,20 +130,20 @@ export function GameCard({
         >
           <div
             className={cn(
-              "relative aspect-[2/3] overflow-hidden rounded-[10px] border border-border/90 bg-surface-2",
+              "relative aspect-[2/3] overflow-hidden rounded-xl border border-border bg-surface-2",
               "transition-[border-color,box-shadow,transform] duration-200 ease-out",
-              "group-hover:-translate-y-[3px] group-hover:border-primary/40 group-hover:shadow-[0_10px_28px_-10px_rgba(0,0,0,0.75)]",
+              "group-hover:-translate-y-0.5 group-hover:border-primary/50 group-hover:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.9)]",
             )}
           >
             <Poster game={game} version={version} />
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/85 via-black/35 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
 
             <ToneBadge
               label={localize(lang, game.status)}
               tone={game.tone}
               dot
-              className="absolute top-1.5 left-1.5 backdrop-blur-sm"
+              className="absolute top-2 left-2 border-white/10 bg-black/70 text-white/90 backdrop-blur-md"
             />
           </div>
         </button>
@@ -152,7 +152,7 @@ export function GameCard({
           <button
             type="button"
             aria-label={t("Azioni")}
-            className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md bg-black/55 text-foreground/80 opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100 hover:bg-black/75 hover:text-foreground data-[state=open]:opacity-100"
+            className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full border border-white/10 bg-black/65 text-foreground/85 opacity-0 transition-opacity duration-150 group-hover:opacity-100 hover:bg-black/80 hover:text-foreground data-[state=open]:opacity-100"
           >
             <MoreHorizontal className="size-[14px]" />
           </button>
@@ -163,13 +163,17 @@ export function GameCard({
             <div className="truncate text-[12.5px] leading-tight font-medium text-foreground/90 transition-colors duration-150 group-hover:text-foreground">
               {game.title}
             </div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-faint">
-              <span className="truncate">{game.category}</span>
+            <div className="mt-1.5 flex items-center gap-1.5">
+              <ToneBadge
+                label={game.category}
+                tone={game.tone}
+                dot
+                className="h-[19px] px-1.5 text-[10px]"
+              />
               {game.meta ? (
-                <>
-                  <span className="text-border">·</span>
-                  <span className="shrink-0">{game.meta}</span>
-                </>
+                <span className="shrink-0 font-mono text-[10px] text-faint">
+                  {game.meta}
+                </span>
               ) : null}
             </div>
           </div>
@@ -194,17 +198,13 @@ export function GameRow({
 
   return (
     <DropdownMenu>
-      <div className="group flex h-[52px] items-center gap-3 rounded-md px-2 transition-colors duration-150 hover:bg-white/[0.035]">
+      <div className="group relative flex h-[56px] items-center gap-3 px-3 transition-colors duration-150 hover:bg-surface-2/60">
         <button
           type="button"
           onClick={() => void act("open_app", { appid: game.appid })}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <div
-            className={cn(
-              "h-[40px] w-[29px] shrink-0 overflow-hidden rounded-[5px] border border-border/80 bg-surface-2",
-            )}
-          >
+          <div className="h-[42px] w-[30px] shrink-0 overflow-hidden rounded-md border border-border bg-surface-2">
             <Poster game={game} version={version} compact />
           </div>
 
@@ -212,14 +212,19 @@ export function GameRow({
             <div className="truncate text-[12.5px] font-medium text-foreground/90">
               {game.title}
             </div>
-            <div className="mt-px truncate font-mono text-[10.5px] text-faint">
+            <div className="mt-0.5 truncate font-mono text-[10.5px] text-faint">
               {game.appid}
               {game.meta ? ` · ${game.meta}` : ""}
             </div>
           </div>
 
-          <span className="hidden w-[86px] shrink-0 truncate text-[11.5px] text-muted-foreground md:block">
-            {game.category}
+          <span className="hidden w-[110px] shrink-0 md:block">
+            <ToneBadge
+              label={game.category}
+              tone={game.tone}
+              dot
+              className="h-[19px] px-1.5 text-[10px]"
+            />
           </span>
 
           <ToneBadge

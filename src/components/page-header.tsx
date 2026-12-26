@@ -17,21 +17,27 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-end justify-between gap-6", className)}>
+    <div
+      className={cn(
+        "flex items-end justify-between gap-6 border-b border-border pb-4",
+        className,
+      )}
+    >
       <div className="min-w-0">
-        <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-primary uppercase">
-          <span className="size-[4px] rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
-          {eyebrow}
+        <div className="mb-1.5 flex items-center gap-2">
+          <span className="eyebrow">{eyebrow}</span>
+          <span className="h-px w-6 bg-border" />
         </div>
-        <h1 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.025em] text-foreground">
+        <h1 className="text-[24px] leading-tight font-semibold tracking-[-0.015em] text-foreground">
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-1 truncate text-[12.5px] text-muted-foreground">
+          <p className="mt-1.5 max-w-[720px] truncate text-[12.5px] text-muted-foreground">
             {subtitle}
           </p>
         ) : null}
       </div>
+
       {actions ? (
         <div className="flex shrink-0 items-center gap-2 pb-0.5">{actions}</div>
       ) : null}
@@ -52,18 +58,18 @@ export function SectionHeading({
 }) {
   return (
     <div className="flex items-center gap-2.5">
-      <h2 className="text-[13px] font-semibold tracking-[-0.005em] text-foreground">
+      <h2 className="text-[12.5px] font-semibold tracking-[-0.005em] text-foreground">
         {title}
       </h2>
       {hint ? (
-        <span className="text-[11.5px] text-faint">{hint}</span>
+        <span className="truncate font-mono text-[10.5px] text-faint">{hint}</span>
       ) : null}
-      <div className="flex-1" />
+      <div className="h-px flex-1 bg-border/70" />
       {action ? (
         <button
           type="button"
           onClick={onAction}
-          className="group flex items-center gap-0.5 rounded-sm px-1 py-0.5 text-[11.5px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
+          className="group flex cursor-pointer items-center gap-0.5 text-[11.5px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
         >
           {action}
           <ChevronRight className="size-[13px] transition-transform duration-150 group-hover:translate-x-0.5" />

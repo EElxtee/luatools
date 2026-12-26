@@ -1,13 +1,13 @@
-import { Sidebar } from "@/components/sidebar";
 import { LanguageGate } from "@/components/language-gate";
 import { Splash } from "@/components/splash";
-import { TitleBar } from "@/components/titlebar";
+import { TopStrip } from "@/components/top-strip";
 import { UpdatePrompt } from "@/components/update-prompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProvider, useApp } from "@/lib/app-context";
 import { appearanceUrl } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { DownloadsPage } from "@/pages/downloads";
+import { DenuvoPage } from "@/pages/denuvo";
 import { LibraryPage } from "@/pages/library";
 import { LogsPage } from "@/pages/logs";
 import { OverviewPage } from "@/pages/overview";
@@ -33,9 +33,7 @@ function useChrome() {
 }
 
 /** Full-window wallpaper behind the chrome. The scrim keeps text readable and
-    is what the translucent sidebar actually blurs. The image drifts a few
-    pixels against the cursor — a parallax that never shows an edge because the
-    picture is scaled up slightly. */
+    the image drifts a few pixels against the cursor. */
 function Wallpaper({ version }: { version: number }) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
 
@@ -46,8 +44,8 @@ function Wallpaper({ version }: { version: number }) {
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         setOffset({
-          x: (event.clientX / window.innerWidth - 0.5) * -18,
-          y: (event.clientY / window.innerHeight - 0.5) * -12,
+          x: (event.clientX / window.innerWidth - 0.5) * -14,
+          y: (event.clientY / window.innerHeight - 0.5) * -10,
         });
       });
     };
@@ -69,34 +67,19 @@ function Wallpaper({ version }: { version: number }) {
           transition: "transform 380ms cubic-bezier(0.22, 0.61, 0.36, 1)",
         }}
       />
-      <div className="absolute inset-0 bg-background/58" />
+      <div className="absolute inset-0 bg-background/88" />
     </div>
   );
 }
 
-/** Two slow colour fields behind everything. They give the flat dark surface a
-    sense of depth and pick up the accent colour, so the whole app warms up
-    when the accent changes. */
+/** Plain matte backdrop: solid graphite canvas, optional dimmed wallpaper. */
 function Backdrop() {
   const { snap } = useApp();
   return (
-    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <div className="aurora aurora-a" />
-      <div className="aurora aurora-b" />
+    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-background">
       {snap.appearance.wallpaper ? (
         <Wallpaper version={snap.appearance.version} />
-      ) : (
-        // No custom wallpaper: the mark itself is the placeholder, far enough
-        // back that no page text ever fights it.
-        <div className="absolute inset-0 flex items-center justify-center">
-          <img
-            src="/logo.png"
-            alt=""
-            draggable={false}
-            className="w-[min(52vmin,460px)] select-none opacity-[0.4]"
-          />
-        </div>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -111,6 +94,8 @@ function Page() {
       return <StorePage />;
     case "downloads":
       return <DownloadsPage />;
+    case "denuvo":
+      return <DenuvoPage />;
     case "tools":
       return <ToolsPage />;
     case "logs":
@@ -130,16 +115,13 @@ function Shell() {
     <TooltipProvider delayDuration={400}>
       <div className="app-shell relative isolate flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
         <Backdrop />
-        <TitleBar />
-        <div className="flex min-h-0 flex-1">
-          <Sidebar />
-          <main className="relative min-w-0 flex-1 overflow-hidden bg-background/68">
-            {/* Keyed on the page so every switch replays the entrance. */}
-            <div key={page} className="page-enter h-full">
-              <Page />
-            </div>
-          </main>
-        </div>
+        <TopStrip />
+        <main className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
+          {/* Keyed on the page so every switch replays the entrance. */}
+          <div key={page} className="page-enter h-full">
+            <Page />
+          </div>
+        </main>
       </div>
       <Splash ready={snap.version !== ""} />
       <LanguageGate />

@@ -8,6 +8,7 @@
 
 mod api;
 mod cef;
+mod denuvo;
 mod engine;
 mod luatools;
 mod manifest;
@@ -66,6 +67,54 @@ struct Download {
     size: String,
     can_stop: bool,
     can_retry: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DenuvoTagDto {
+    name: String,
+    slug: String,
+    color: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DenuvoFixDto {
+    id: String,
+    title: String,
+    description: String,
+    tags: Vec<DenuvoTagDto>,
+    has_manifest: bool,
+    has_fix: bool,
+    manifest_filename: String,
+    fix_filename: String,
+    created_at: String,
+    applied: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DenuvoGameDto {
+    appid: u32,
+    title: String,
+    header_image: String,
+    fix_count: u32,
+    tags: Vec<DenuvoTagDto>,
+    in_library: bool,
+    has_lua: bool,
+    installed: bool,
+    install_dir: String,
+    fixes: Vec<DenuvoFixDto>,
+    error: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DenuvoScanDto {
+    logged_in: bool,
+    total_listings: usize,
+    games: Vec<DenuvoGameDto>,
+    error: String,
 }
 
 #[derive(Serialize)]
@@ -188,6 +237,9 @@ struct Inner {
     apps_pending: Arc<Mutex<Option<Vec<InstalledApp>>>>,
     /// One background pass at a time for names, kinds and missing posters.
     hydrating: Arc<std::sync::atomic::AtomicBool>,
+    /// Header image URLs from the last Denuvo catalogue scan, served through
+    /// the loopback image server so the webview never fetches Steam directly.
+    denuvo_thumbs: Arc<Mutex<HashMap<u32, String>>>,
     /// Set once in `setup`; lets the API-driven focus requests reach the window.
     handle: Option<tauri::AppHandle>,
 }
@@ -434,7 +486,11 @@ fn pick_image(title: &str) -> Option<PathBuf> {
 /// and gets the JPEG straight out of the Steam cache, so posters never travel
 /// through the IPC bridge as bytes. The same port also answers the two slots the
 /// user can fill from settings: `/appearance/wallpaper` and `/appearance/logo`.
-fn spawn_cover_server(covers: Covers, appearance: SharedAppearance) {
+fn spawn_cover_server(
+    covers: Covers,
+    appearance: SharedAppearance,
+    thumbs: Arc<Mutex<HashMap<u32, String>>>,
+) {
     std::thread::spawn(move || {
         use std::io::{BufRead, BufReader, Write};
         use std::net::{TcpListener, TcpStream};
@@ -446,8 +502,9 @@ fn spawn_cover_server(covers: Covers, appearance: SharedAppearance) {
         for stream in listener.incoming().flatten() {
             let covers = covers.clone();
             let appearance = appearance.clone();
+            let thumbs = thumbs.clone();
             std::thread::spawn(move || {
-                let _ = serve_image(stream, covers, appearance);
+                let _ = serve_image(stream, covers, appearance, thumbs);
             });
         }
 
@@ -472,6 +529,7 @@ fn spawn_cover_server(covers: Covers, appearance: SharedAppearance) {
             mut stream: TcpStream,
             covers: Covers,
             appearance: SharedAppearance,
+            thumbs: Arc<Mutex<HashMap<u32, String>>>,
         ) -> std::io::Result<()> {
             let mut reader = BufReader::new(stream.try_clone()?);
             let mut line = String::new();
@@ -496,6 +554,40 @@ fn spawn_cover_server(covers: Covers, appearance: SharedAppearance) {
                 .unwrap_or("/")
                 .to_string();
 
+            // Catalogue header images are fetched once and cached on disk
+            // under the app data folder, keyed by appid.
+            let denuvo_thumb = |id: u32| -> Option<PathBuf> {
+                let dir = steam::data_dir().join("denuvo-thumbs");
+                let file = dir.join(format!("{id}.jpg"));
+                if file.metadata().map(|m| m.len() > 0).unwrap_or(false) {
+                    return Some(file);
+                }
+                let url = thumbs.lock().ok()?.get(&id).cloned()?;
+                let agent = ureq::AgentBuilder::new()
+                    .timeout(std::time::Duration::from_secs(15))
+                    .build();
+                let resp = agent
+                    .get(&url)
+                    .set(
+                        "User-Agent",
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                    )
+                    .call()
+                    .ok()?;
+                let mut bytes = Vec::new();
+                use std::io::Read as _;
+                resp.into_reader()
+                    .take(4 * 1024 * 1024)
+                    .read_to_end(&mut bytes)
+                    .ok()?;
+                if bytes.is_empty() {
+                    return None;
+                }
+                std::fs::create_dir_all(&dir).ok()?;
+                std::fs::write(&file, &bytes).ok()?;
+                Some(file)
+            };
+
             let served: Option<(PathBuf, &'static str)> = match path.as_str() {
                 "/appearance/wallpaper" => appearance
                     .lock()
@@ -513,6 +605,11 @@ fn spawn_cover_server(covers: Covers, appearance: SharedAppearance) {
                         let mime = mime_for(&p);
                         (p, mime)
                     }),
+                _ if path.starts_with("/denuvo/") => path
+                    .strip_prefix("/denuvo/")
+                    .and_then(|tail| tail.parse::<u32>().ok())
+                    .and_then(denuvo_thumb)
+                    .map(|p| (p, "image/jpeg")),
                 _ => path
                     .rsplit('/')
                     .next()
@@ -1249,6 +1346,231 @@ async fn luatools_login(
     Ok(header)
 }
 
+fn tag_dto(tag: &denuvo::Tag) -> DenuvoTagDto {
+    DenuvoTagDto {
+        name: tag.name.clone(),
+        slug: tag.slug.clone(),
+        color: tag.color.clone(),
+    }
+}
+
+fn denuvo_fix(appid: u32, fix_id: &str) -> Result<denuvo::Fix, String> {
+    if !denuvo::valid_fix_id(fix_id) {
+        return Err("identificativo fix non valido".into());
+    }
+    let resp = denuvo::fixes(appid)?;
+    resp.fixes
+        .into_iter()
+        .find(|f| f.id == fix_id)
+        .ok_or_else(|| "fix Denuvo non trovato per questo gioco".to_string())
+}
+
+fn denuvo_context(state: &AppState) -> Result<(PathBuf, String), String> {
+    let inner = state.inner.lock().map_err(|_| "stato non disponibile")?;
+    let root = inner
+        .core
+        .lock()
+        .ok()
+        .and_then(|c| c.root.clone())
+        .ok_or_else(|| "Steam non trovato".to_string())?;
+    let cookie = inner.settings.luatools_cookie.trim().to_string();
+    if cookie.is_empty() {
+        return Err("accedi a lua.tools per scaricare i contenuti Denuvo".into());
+    }
+    Ok((root, cookie))
+}
+
+fn log_core(state: &AppState, level: Level, text: String) {
+    if let Ok(inner) = state.inner.lock() {
+        if let Ok(mut core) = inner.core.lock() {
+            core.log(level, text);
+        }
+    }
+}
+
+/// Every game in the public lua.tools Denuvo catalogue, marking which ones sit
+/// in the local library and loading fixes only for those matches.
+#[tauri::command]
+async fn denuvo_scan(state: State<'_, AppState>) -> Result<DenuvoScanDto, String> {
+    let (root, apps, logged_in) = {
+        let inner = state.inner.lock().map_err(|_| "stato non disponibile")?;
+        let root = inner.core.lock().ok().and_then(|c| c.root.clone());
+        let apps: HashMap<u32, String> = inner
+            .apps
+            .iter()
+            .map(|a| (a.appid, a.name.clone()))
+            .collect();
+        let logged_in = !inner.settings.luatools_cookie.trim().is_empty();
+        (root, apps, logged_in)
+    };
+    let Some(root) = root else {
+        return Err("Steam non trovato".into());
+    };
+
+    let mut scan = DenuvoScanDto {
+        logged_in,
+        total_listings: 0,
+        games: Vec::new(),
+        error: String::new(),
+    };
+    let listings = match denuvo::listings() {
+        Ok(listings) => listings,
+        Err(e) => {
+            scan.error = e;
+            return Ok(scan);
+        }
+    };
+    scan.total_listings = listings.games.len();
+    if let Ok(inner) = state.inner.lock() {
+        if let Ok(mut thumbs) = inner.denuvo_thumbs.lock() {
+            thumbs.clear();
+            for listing in &listings.games {
+                if let (Ok(appid), true) = (
+                    listing.appid.parse::<u32>(),
+                    !listing.header_image.trim().is_empty(),
+                ) {
+                    thumbs.insert(appid, listing.header_image.clone());
+                }
+            }
+        }
+    }
+
+    let mut games: Vec<(u32, DenuvoGameDto)> = listings
+        .games
+        .into_iter()
+        .filter_map(|listing| {
+            let appid = listing.appid.parse::<u32>().ok().filter(|id| *id > 0)?;
+            let local_name = apps.get(&appid).cloned();
+            let in_library = local_name.is_some();
+            let install_dir = if in_library {
+                denuvo::install_dir(&root, appid)
+            } else {
+                None
+            };
+            let game = DenuvoGameDto {
+                appid,
+                title: if listing.name.trim().is_empty() {
+                    local_name.unwrap_or_default()
+                } else {
+                    listing.name.clone()
+                },
+                header_image: listing.header_image,
+                fix_count: listing.fix_count,
+                tags: listing.tags.iter().map(tag_dto).collect(),
+                in_library,
+                has_lua: in_library && steam::has_lua(&root, appid),
+                installed: install_dir.is_some(),
+                install_dir: install_dir
+                    .as_ref()
+                    .map(|p| p.display().to_string())
+                    .unwrap_or_default(),
+                fixes: Vec::new(),
+                error: String::new(),
+            };
+            Some((appid, game))
+        })
+        .collect();
+
+    for (appid, game) in games.iter_mut() {
+        if !game.in_library {
+            continue;
+        }
+        let install_dir = if game.install_dir.is_empty() {
+            None
+        } else {
+            Some(std::path::PathBuf::from(&game.install_dir))
+        };
+        match denuvo::fixes(*appid) {
+            Ok(resp) => {
+                game.fixes = resp
+                    .fixes
+                    .into_iter()
+                    .map(|f| DenuvoFixDto {
+                        applied: install_dir
+                            .as_ref()
+                            .is_some_and(|d| denuvo::has_record(d, &f.id)),
+                        manifest_filename: f.manifest_filename.unwrap_or_default(),
+                        fix_filename: f.fix_filename.unwrap_or_default(),
+                        created_at: f.created_at.unwrap_or_default(),
+                        has_manifest: f.has_manifest,
+                        has_fix: f.has_fix,
+                        tags: f.tags.iter().map(tag_dto).collect(),
+                        description: f.description.unwrap_or_default(),
+                        title: f.title.unwrap_or_default(),
+                        id: f.id,
+                    })
+                    .collect();
+            }
+            Err(e) => game.error = e,
+        }
+    }
+
+    games.sort_by(|a, b| {
+        b.1.in_library
+            .cmp(&a.1.in_library)
+            .then_with(|| a.1.title.to_lowercase().cmp(&b.1.title.to_lowercase()))
+    });
+    scan.games = games.into_iter().map(|(_, game)| game).collect();
+    Ok(scan)
+}
+
+#[tauri::command]
+async fn denuvo_manifest(state: State<'_, AppState>, appid: u32, fix_id: String) -> Res {
+    let fix = denuvo_fix(appid, &fix_id)?;
+    if !fix.has_manifest {
+        return Err("questo fix non offre un manifest".into());
+    }
+    let (root, cookie) = denuvo_context(&state)?;
+    let bytes = denuvo::download_bytes(&fix_id, "manifest", &cookie)?;
+    let message = denuvo::install_manifest(&root, appid, &bytes)?;
+    log_core(&state, Level::Good, format!("denuvo manifest {appid}: {message}"));
+    state.rescan_apps();
+    Ok(message)
+}
+
+#[tauri::command]
+async fn denuvo_apply_fix(state: State<'_, AppState>, appid: u32, fix_id: String) -> Res {
+    let fix = denuvo_fix(appid, &fix_id)?;
+    if !fix.has_fix {
+        return Err("questo fix non contiene file da applicare".into());
+    }
+    let (root, cookie) = denuvo_context(&state)?;
+    let install_dir = denuvo::install_dir(&root, appid).ok_or_else(|| {
+        "gioco non installato: installalo da Steam prima di applicare il fix".to_string()
+    })?;
+    let bytes = denuvo::download_bytes(&fix_id, "fix", &cookie)?;
+    match denuvo::apply_fix(&install_dir, appid, &fix_id, &bytes) {
+        Ok(message) => {
+            log_core(&state, Level::Good, format!("denuvo fix {appid}: {message}"));
+            Ok(message)
+        }
+        Err(e) => {
+            log_core(&state, Level::Bad, format!("denuvo fix {appid}: {e}"));
+            Err(e)
+        }
+    }
+}
+
+#[tauri::command]
+fn denuvo_revert(state: State<'_, AppState>, appid: u32, fix_id: String) -> Res {
+    let root = state.root().ok_or_else(|| "Steam non trovato".to_string())?;
+    if !denuvo::valid_fix_id(&fix_id) {
+        return Err("identificativo fix non valido".into());
+    }
+    let install_dir = denuvo::install_dir(&root, appid)
+        .ok_or_else(|| "cartella del gioco non trovata".to_string())?;
+    match denuvo::revert_fix(&install_dir, &fix_id) {
+        Ok(message) => {
+            log_core(&state, Level::Good, format!("denuvo revert {appid}: {message}"));
+            Ok(message)
+        }
+        Err(e) => {
+            log_core(&state, Level::Bad, format!("denuvo revert {appid}: {e}"));
+            Err(e)
+        }
+    }
+}
+
 /// The Supabase session cookies the lua.tools webview holds, joined into one
 /// `Cookie:` header. Everything else in that store (`cf_clearance` above all)
 /// is a visitor's cookie and proves nothing about a login.
@@ -1730,11 +2052,12 @@ pub fn run() {
     let apps = root.as_deref().map(steam::installed_apps).unwrap_or_default();
     let status = plugin::read_status(root.as_deref());
     let covers: Covers = Arc::new(Mutex::new(HashMap::new()));
+    let denuvo_thumbs: Arc<Mutex<HashMap<u32, String>>> = Arc::new(Mutex::new(HashMap::new()));
     let appearance: SharedAppearance = Arc::new(Mutex::new(Appearance {
         wallpaper: settings.wallpaper.as_deref().map(PathBuf::from),
         logo: settings.logo.as_deref().map(PathBuf::from),
     }));
-    spawn_cover_server(covers.clone(), appearance.clone());
+    spawn_cover_server(covers.clone(), appearance.clone(), denuvo_thumbs.clone());
 
     let state = AppState {
         inner: Mutex::new(Inner {
@@ -1751,6 +2074,7 @@ pub fn run() {
             injection: None,
             apps_pending: Arc::new(Mutex::new(None)),
             hydrating: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            denuvo_thumbs,
             handle: None,
         }),
     };
@@ -1881,6 +2205,10 @@ pub fn run() {
             run_tool,
             apply_settings,
             luatools_login,
+            denuvo_scan,
+            denuvo_manifest,
+            denuvo_apply_fix,
+            denuvo_revert,
             import_luas,
             browse_steam,
             set_appearance,

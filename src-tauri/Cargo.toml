@@ -1,6 +1,6 @@
 [package]
 name = "luatools"
-version = "2.6.11"
+version = "2.6.12"
 edition = "2021"
 description = "LuaTools â€” Steam lua manager"
 
@@ -21,6 +21,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-updater = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.11"
 ureq = { version = "2.10", default-features = false, features = ["tls", "json", "gzip"] }
 zip = { version = "2.6", default-features = false, features = ["deflate"] }
 windows-sys = { version = "0.59", features = [

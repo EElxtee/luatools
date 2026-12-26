@@ -58,6 +58,7 @@ const EN: Record<string, string> = {
   Plugin: "Plugin",
   Attivo: "Active",
   Assente: "Missing",
+  "Accesso rapido": "Quick access",
   "non installato": "not installed",
   "API locale": "Local API",
   Aggiornamenti: "Updates",
@@ -261,11 +262,11 @@ const EN: Record<string, string> = {
   "Transizioni di pagina, comparsa a cascata e bagliori sui pannelli.":
     "Page transitions, staggered reveals and panel glows.",
   "Sfocatura pannelli": "Panel blur",
-  "Vetro smerigliato su barra laterale, titlebar e menu. Spegnilo per un look più netto e meno GPU.":
-    "Frosted glass on the sidebar, titlebar and menus. Turn it off for a sharper, cheaper look.",
+  "Vetro smerigliato su pannelli, barra e menu. Spegnilo per un look più netto e meno GPU.":
+    "Frosted glass on panels, the app bar and menus. Turn it off for a sharper, cheaper look.",
   "Immagini dell'app": "App images",
-  "Le immagini vengono copiate nella cartella dati: puoi spostare o cancellare l'originale. Con uno sfondo attivo la barra laterale diventa traslucida.":
-    "Images are copied into the data folder: you can move or delete the original. With a wallpaper the sidebar turns translucent.",
+  "Le immagini vengono copiate nella cartella dati: puoi spostare o cancellare l'originale. Con uno sfondo attivo i pannelli diventano traslucidi.":
+    "Images are copied into the data folder: you can move or delete the original. With a wallpaper the panels turn translucent.",
   Sfondo: "Wallpaper",
   "Riempie la finestra dietro l'interfaccia. PNG, JPG, WEBP, GIF, BMP o AVIF.":
     "Fills the window behind the interface. PNG, JPG, WEBP, GIF, BMP or AVIF.",
@@ -336,6 +337,60 @@ const EN: Record<string, string> = {
 
   // splash
   "Preparo il banco": "Setting up",
+
+  // denuvo
+  Fix: "Fix",
+  Online: "Online",
+  "Nessun gioco con fix Online in libreria": "No game with an Online fix in library",
+  "Nessun gioco con fix Denuvo in libreria": "No game with a Denuvo fix in library",
+  "Qui trovi i giochi della libreria coperti dal fix Online di lua.tools.":
+    "Library games covered by the lua.tools Online fix show up here.",
+  "Non installato": "Not installed",
+  "Lua attiva": "Lua active",
+  Applicato: "Applied",
+  "Scarica manifest": "Download manifest",
+  "Scaricamento...": "Downloading...",
+  "Applica fix": "Apply fix",
+  "Riapplica fix": "Reapply fix",
+  "Applicazione...": "Applying...",
+  "Ripristina fix": "Revert fix",
+  "Ripristino...": "Reverting...",
+  "Installa il gioco da Steam per applicare il fix.":
+    "Install the game from Steam to apply the fix.",
+  "Nessun fix disponibile.": "No fix available.",
+  "Scansione della libreria...": "Scanning the library...",
+  "Accedi a lua.tools": "Sign in to lua.tools",
+  "Accesso...": "Signing in...",
+  "Nessun gioco Denuvo in libreria": "No Denuvo game in library",
+  "I giochi installati o presenti in libreria che lua.tools copre con un fix Denuvo compaiono qui.":
+    "Installed or library games that lua.tools covers with a Denuvo fix show up here.",
+  "Accedi con Discord per scaricare manifest e fix Denuvo da lua.tools.":
+    "Sign in with Discord to download Denuvo manifests and fixes from lua.tools.",
+  "Scegli un gioco della tua libreria per scaricare e applicare i fix. Gli altri giochi del catalogo sono in grigio e non si possono aprire.":
+    "Pick a game from your library to download and apply fixes. Other catalogue games are greyed out and cannot be opened.",
+  "Prova con un altro titolo o un AppID.": "Try another title or AppID.",
+  "Nella tua libreria": "In your library",
+  "Catalogo lua.tools": "lua.tools catalogue",
+  "Grigio: non in libreria, non cliccabile": "Grey: not in library, not clickable",
+  "Mostra descrizione": "Show description",
+  "Nascondi descrizione": "Hide description",
+  "Fuori libreria": "Not in library",
+  "Mostra altri": "Show more",
+  Manifest: "Manifest",
+  "Fix file": "Fix file",
+  "Nessun gioco del catalogo in questa categoria.":
+    "No catalogue game in this category.",
+
+  Navigazione: "Navigation",
+
+  // page eyebrows
+  Cruscotto: "Dashboard",
+  Raccolta: "Collection",
+  Vetrina: "Storefront",
+  Trasferimenti: "Transfers",
+  Operazioni: "Operations",
+  Diagnostica: "Diagnostics",
+  Configurazione: "Configuration",
 };
 
 export function translate(lang: Lang, text: string, vars?: Record<string, string | number>) {
@@ -428,6 +483,37 @@ const ENGINE: [RegExp, string][] = [
   [/^Lua pronta$/, "Lua ready"],
   [/^Non installata$/, "Not installed"],
   [/^Senza lua$/, "No lua"],
+  [/^accedi a lua\.tools per scaricare i contenuti Denuvo$/,
+    "sign in to lua.tools to download Denuvo content"],
+  [/^identificativo fix non valido$/, "invalid fix id"],
+  [/^fix Denuvo non trovato per questo gioco$/, "Denuvo fix not found for this game"],
+  [/^questo fix non offre un manifest$/, "this fix has no manifest"],
+  [/^questo fix non contiene file da applicare$/, "this fix has no files to apply"],
+  [/^gioco non installato: installalo da Steam prima di applicare il fix$/,
+    "game not installed: install it from Steam before applying the fix"],
+  [/^cartella del gioco non trovata$/, "game folder not found"],
+  [/^nessun record del fix da ripristinare$/, "no fix record to revert"],
+  [/^archivio fix non valido: (.+)$/, "invalid fix archive: $1"],
+  [/^impossibile creare \.luatools-fix: (.+)$/, "cannot create .luatools-fix: $1"],
+  [/^impossibile scrivere il record del fix: (.+)$/, "cannot write fix record: $1"],
+  [/^Fix applicato parzialmente: (\d+) file non applicati \((\d+) applicati\)$/,
+    "Fix partially applied: $1 files not applied ($2 applied)"],
+  [/^Fix applicato: (\d+) file$/, "Fix applied: $1 files"],
+  [/^Fix ripristinato: (\d+) ripristinati, (\d+) rimossi$/,
+    "Fix reverted: $1 restored, $2 removed"],
+  [/^Manifest installato: (\d+) file per (\d+)$/, "Manifest installed: $1 files for $2"],
+  [/^Lua manifest installata per (\d+)$/, "Manifest lua installed for $1"],
+  [/^il manifest scaricato non contiene una lua valida$/,
+    "the downloaded manifest does not contain a valid lua"],
+  [/^risposta Denuvo non valida: (.+)$/, "invalid Denuvo response: $1"],
+  [/^risposta download non valida: (.+)$/, "invalid download response: $1"],
+  [/^lua\.tools non ha questo contenuto$/, "lua.tools has no such content"],
+  [/^sessione lua\.tools scaduta, rifai l'accesso$/,
+    "lua.tools session expired, sign in again"],
+  [/^lua\.tools non ha restituito il link di download$/,
+    "lua.tools did not return the download link"],
+  [/^download Denuvo fallito \(HTTP (\d+)\)$/, "Denuvo download failed (HTTP $1)"],
+  [/^archivio Denuvo troppo grande$/, "Denuvo archive too large"],
 ];
 
 export function localize(lang: Lang, text: string) {

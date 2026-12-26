@@ -1,4 +1,4 @@
-import { ArrowUpRight, ImageOff, Loader2, Search, Store } from "lucide-react";
+import { ArrowUpRight, ImageOff, Loader2, Search, Sparkles, Store } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
@@ -85,11 +85,11 @@ function GameTile({ game }: { game: Tile }) {
       type="button"
       title={game.title}
       onClick={() => void act("open_store", { appid: game.appid })}
-      className="group relative block overflow-hidden rounded-lg border border-border/90 bg-surface-2 text-left transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)]"
+      className="group relative block overflow-hidden rounded-lg border border-border bg-surface-2 text-left transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.95)]"
     >
       <div className="relative aspect-[460/215] w-full">
         {failed ? (
-          <div className="flex size-full items-center justify-center bg-[radial-gradient(120%_90%_at_50%_0%,#262a35_0%,#171a20_60%,#12141a_100%)]">
+          <div className="flex size-full items-center justify-center bg-[linear-gradient(180deg,#15181e_0%,#0d0f13_100%)]">
             <ImageOff className="size-[16px] text-faint" />
           </div>
         ) : (
@@ -103,16 +103,17 @@ function GameTile({ game }: { game: Tile }) {
           />
         )}
 
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,9,13,0.15)_0%,rgba(9,9,13,0.35)_55%,rgba(9,9,13,0.92)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,6,8,0.1)_0%,rgba(5,6,8,0.25)_55%,rgba(5,6,8,0.85)_100%)]" />
 
         {game.tag ? (
-          <span className="absolute top-2 left-2 rounded-full bg-black/45 px-2 py-0.5 text-[9.5px] font-medium text-foreground/75 ring-1 ring-white/10 backdrop-blur-sm">
+          <span className="absolute top-2 left-2 inline-flex h-[22px] items-center gap-1.5 rounded-full border border-white/10 bg-black/65 px-2.5 text-[10.5px] font-medium text-white/90 backdrop-blur-md">
+            <span className="size-[6px] shrink-0 rounded-full bg-primary" />
             {game.tag}
           </span>
         ) : null}
 
         <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-end gap-3">
-          <span className="flex size-[22px] shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/[0.07] text-white/80 opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100">
+          <span className="flex size-[24px] shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100">
             <ArrowUpRight className="size-[12px]" />
           </span>
         </div>
@@ -144,14 +145,14 @@ function Banner() {
     (lang === "en" ? game.tagline?.en : game.tagline?.it) ?? "";
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <button
         type="button"
         onClick={() => void act("open_store", { appid: game.appid })}
-        className="group relative block w-full overflow-hidden rounded-xl border border-border/90 bg-card text-left shadow-[0_30px_80px_-60px_rgba(0,0,0,0.9)] transition-colors duration-200 hover:border-primary/45"
+        className="group relative block w-full overflow-hidden rounded-xl border border-border bg-card text-left shadow-[0_30px_70px_-50px_rgba(0,0,0,0.95)] transition-colors duration-200 hover:border-primary/45"
       >
-        <div className="relative aspect-[16/6.4] w-full">
-          <div className="absolute inset-0 bg-[radial-gradient(120%_140%_at_15%_0%,#2a2340_0%,#15151d_55%,#101014_100%)]" />
+        <div className="relative aspect-[16/6.4] w-full overflow-hidden">
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,#14161d_0%,#0d0f13_60%,#090a0d_100%)]" />
 
           {FEATURED.map((item, slot) => (
             <div
@@ -183,16 +184,17 @@ function Banner() {
             </div>
           ))}
 
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,9,13,0.94)_0%,rgba(9,9,13,0.72)_38%,rgba(9,9,13,0.16)_72%,rgba(9,9,13,0.55)_100%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 to-transparent" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,6,8,0.95)_0%,rgba(5,6,8,0.78)_38%,rgba(5,6,8,0.14)_72%,rgba(5,6,8,0.5)_100%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 to-transparent" />
 
           <div className="absolute inset-y-0 left-0 flex max-w-[560px] flex-col justify-end gap-2.5 p-7">
-            <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-primary uppercase ring-1 ring-primary/25 backdrop-blur-sm">
-                <span className="size-[4px] rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex h-[24px] items-center gap-1.5 rounded-full bg-primary px-2.5 text-[10.5px] font-semibold tracking-[0.01em] text-primary-foreground">
+                <Sparkles className="size-[11px]" strokeWidth={2.2} />
                 {t("In evidenza")}
               </span>
-              <span className="rounded-full bg-black/40 px-2.5 py-1 text-[10.5px] font-medium text-foreground/70 ring-1 ring-white/10 backdrop-blur-sm">
+              <span className="inline-flex h-[24px] items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-2.5 text-[10.5px] font-medium text-white/85 backdrop-blur-sm">
+                <span className="size-[6px] shrink-0 rounded-full bg-primary" />
                 {tag}
               </span>
             </div>
@@ -202,17 +204,17 @@ function Banner() {
               className="drop-shadow-[0_6px_24px_rgba(0,0,0,0.75)]"
             />
 
-            <p className="max-w-[460px] text-[12.5px] leading-relaxed text-white/70">
+            <p className="max-w-[460px] text-[12.5px] leading-relaxed text-white/75">
               {tagline}
             </p>
 
-            <span className="mt-1.5 inline-flex w-fit items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[11.5px] font-semibold text-white/90 backdrop-blur-md transition-colors duration-200 group-hover:border-primary/50 group-hover:bg-primary/20 group-hover:text-white">
+            <span className="mt-1.5 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-black/45 px-3.5 py-1.5 text-[11.5px] font-medium text-white backdrop-blur-md transition-colors duration-200 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
               {t("Apri su Steam")}
               <ArrowUpRight className="size-[13px] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </div>
 
-          <div className="absolute top-5 right-5 flex items-center gap-1.5 font-mono text-[10px] text-white/45">
+          <div className="absolute top-5 right-5 flex items-center gap-1.5 font-mono text-[10px] text-white/55 tabular-nums">
             {failed.includes(game.appid) ? (
               <>
                 <ImageOff className="size-[12px]" />
@@ -221,20 +223,20 @@ function Banner() {
             ) : (
               <>
                 {String(index + 1).padStart(2, "0")}
-                <span className="text-white/25">/</span>
+                <span className="text-white/30">/</span>
                 {String(FEATURED.length).padStart(2, "0")}
               </>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 border-t border-border/70 px-5 py-3">
+        <div className="flex items-center gap-1.5 border-t border-border bg-card px-5 py-3">
           {FEATURED.map((item, slot) => (
             <span
               key={item.appid}
               className={cn(
-                "h-[3px] flex-1 overflow-hidden rounded-full bg-white/[0.07] transition-colors",
-                slot === index && "bg-primary/20",
+                "h-[2px] flex-1 overflow-hidden rounded-full bg-white/[0.08] transition-colors",
+                slot === index && "bg-primary/25",
               )}
             >
               {slot === index ? (
@@ -251,7 +253,7 @@ function Banner() {
           event.preventDefault();
           void act("open_store", { appid: game.appid });
         }}
-        className="w-fit self-end rounded-sm text-[11px] text-muted-foreground transition-colors duration-150 hover:text-foreground"
+        className="w-fit self-end rounded-sm text-[11px] text-faint transition-colors duration-150 hover:text-foreground"
       >
         {game.title}
       </a>
@@ -336,21 +338,21 @@ export function StorePage() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-6 pt-4 pb-6">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-6 pt-5 pb-8">
         <PageHeader
-          eyebrow={t("In evidenza")}
+          eyebrow={t("Vetrina")}
           title={t("Negozio")}
           subtitle={t(
             "Titoli in evidenza, a rotazione. Clicca il banner e Steam apre la pagina del gioco.",
           )}
           actions={
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-[14px] -translate-y-1/2 text-faint" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-[14px] -translate-y-1/2 text-faint" />
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t("Cerca qualsiasi gioco su Steam")}
-                className="h-8 w-[260px] border-border bg-card pl-8 text-[12px] placeholder:text-faint focus-visible:border-primary/50"
+                className="h-9 w-[280px] pl-9 text-[12px] placeholder:text-faint"
               />
             </div>
           }
@@ -358,14 +360,14 @@ export function StorePage() {
 
         {needle ? null : <Banner />}
 
-        <div className="mt-1 flex items-center justify-between gap-3">
+        <div className="mt-1 flex items-center justify-between gap-3 border-b border-border pb-2.5">
           <div className="flex items-center gap-2">
             <Store className="size-[13px] text-faint" />
-            <span className="text-[10px] font-bold tracking-[0.14em] text-faint uppercase">
+            <span className="eyebrow text-muted-foreground">
               {needle ? t("Risultati") : t("Catalogo")}
             </span>
           </div>
-          <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <span className="flex items-center gap-1.5 font-mono text-[10.5px] text-faint">
             {searching ? (
               <>
                 <Loader2 className="size-[11px] animate-spin" />
@@ -380,9 +382,9 @@ export function StorePage() {
         </div>
 
         {results.length === 0 ? (
-          <div className="flex h-[180px] flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/80 bg-card/40">
-            <ImageOff className="size-[18px] text-faint" />
-            <span className="text-[12.5px] font-medium text-foreground/80">
+          <div className="flex h-[180px] flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-card/50">
+            <ImageOff className="mb-1 size-[18px] text-faint" />
+            <span className="text-[12.5px] font-medium text-foreground">
               {t("Nessun gioco trovato")}
             </span>
             <span className="text-[11.5px] text-faint">
@@ -390,7 +392,7 @@ export function StorePage() {
             </span>
           </div>
         ) : (
-          <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          <div className="stagger grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-4">
             {results.map((game) => (
               <GameTile key={game.appid} game={game} />
             ))}

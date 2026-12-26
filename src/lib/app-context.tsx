@@ -17,6 +17,7 @@ export type Page =
   | "library"
   | "store"
   | "downloads"
+  | "denuvo"
   | "tools"
   | "logs"
   | "settings";

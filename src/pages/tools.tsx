@@ -170,9 +170,9 @@ function ToolRow({ row }: { row: Row }) {
   const Icon = row.icon;
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border/90 bg-card px-3 py-2.5 transition-colors duration-150 hover:border-border">
-      <span className="flex size-[26px] shrink-0 items-center justify-center rounded-md bg-surface-3/80">
-        <Icon className="size-[13px] text-muted-foreground" strokeWidth={1.9} />
+    <div className="flex items-center gap-3.5 px-4 py-3 transition-colors duration-150 hover:bg-surface-2/50">
+      <span className="flex size-[30px] shrink-0 items-center justify-center rounded-md border border-border bg-surface-2">
+        <Icon className="size-[14px] text-muted-foreground" strokeWidth={1.8} />
       </span>
 
       <div className="min-w-0 flex-1">
@@ -190,7 +190,7 @@ function ToolRow({ row }: { row: Row }) {
         size="sm"
         disabled={!row.ready}
         onClick={() => void act("run_tool", { id: row.id })}
-        className="h-7 shrink-0 border-border bg-surface-2 px-2.5 text-[11.5px] disabled:opacity-40"
+        className="h-8 shrink-0 px-3 text-[11.5px] disabled:opacity-40"
       >
         {row.action}
       </Button>
@@ -255,9 +255,9 @@ export function ToolsPage() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-[980px] flex-col gap-5 px-6 pt-4 pb-6">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-6 pt-5 pb-8">
         <PageHeader
-          eyebrow="Operations"
+          eyebrow={t("Operazioni")}
           title={t("Strumenti")}
           subtitle={
             snap.steamAvailable
@@ -265,7 +265,7 @@ export function ToolsPage() {
               : t("Steam non trovato: imposta il percorso nelle impostazioni")
           }
           actions={
-            <div className="flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 text-[11.5px] text-muted-foreground">
+            <div className="flex h-8 items-center gap-2 rounded-md border border-border bg-surface-2 px-3 text-[11.5px] text-muted-foreground">
               <Server className="size-[13px] text-faint" />
               <span className="font-mono">127.0.0.1:{snap.port}</span>
             </div>
@@ -274,14 +274,14 @@ export function ToolsPage() {
 
         <Card
           className={cn(
-            "gap-0 border bg-card p-0 shadow-none transition-colors duration-150",
-            hover ? "border-primary/70" : "border-border/90",
+            "gap-0 overflow-hidden p-0 transition-colors duration-150",
+            hover && "border-primary/60",
           )}
         >
           <div className="flex flex-col gap-4 p-4">
             <div className="flex items-start gap-3">
-              <span className="flex size-[30px] shrink-0 items-center justify-center rounded-md bg-surface-3/80">
-                <FileUp className="size-[15px] text-muted-foreground" strokeWidth={1.9} />
+              <span className="flex size-[30px] shrink-0 items-center justify-center rounded-md border border-border bg-surface-2">
+                <FileUp className="size-[14px] text-muted-foreground" strokeWidth={1.8} />
               </span>
               <div className="min-w-0">
                 <div className="text-[12.5px] font-semibold text-foreground">
@@ -300,14 +300,14 @@ export function ToolsPage() {
               disabled={busy}
               onClick={() => void runImport([])}
               className={cn(
-                "flex h-[92px] w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-[12px] transition-colors duration-150",
+                "flex h-[100px] w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-[12px] transition-colors duration-150",
                 hover
-                  ? "border-primary/70 bg-primary/[0.06] text-foreground"
-                  : "border-border bg-surface-2/40 text-muted-foreground hover:border-muted-foreground/40 hover:bg-surface-2/70",
+                  ? "border-primary/70 bg-primary/[0.07] text-foreground"
+                  : "border-border bg-surface-2/50 text-muted-foreground hover:border-muted-foreground/30 hover:bg-surface-2",
                 busy && "opacity-60",
               )}
             >
-              <FileUp className="size-[18px]" strokeWidth={1.8} />
+              <FileUp className="mb-1 size-[18px]" strokeWidth={1.7} />
               <span className="font-medium">
                 {busy ? t("Importazione…") : t("Trascina i file qui, o clicca per sceglierli")}
               </span>
@@ -324,13 +324,13 @@ export function ToolsPage() {
         </Card>
 
         {rows.map((group) => (
-          <div key={group.title} className="flex flex-col gap-2">
+          <div key={group.title} className="flex flex-col gap-2.5">
             <SectionHeading title={group.title} />
-            <div className="flex flex-col gap-2">
+            <Card className="list-divided gap-0 overflow-hidden py-0">
               {group.rows.map((row) => (
                 <ToolRow key={row.id} row={row} />
               ))}
-            </div>
+            </Card>
           </div>
         ))}
       </div>

@@ -95,6 +95,11 @@ export function coverUrl(appid: number, version: number) {
   return `http://127.0.0.1:${COVER_PORT}/cover/${appid}?v=${version}`;
 }
 
+/** Header image for a lua.tools catalogue game, cached by the loopback server. */
+export function denuvoThumbUrl(appid: number) {
+  return `http://127.0.0.1:${COVER_PORT}/denuvo/${appid}`;
+}
+
 /** Same server, two slots the user fills from settings. */
 export function appearanceUrl(kind: "wallpaper" | "logo", version: number) {
   return `http://127.0.0.1:${COVER_PORT}/appearance/${kind}?v=${version}`;
@@ -134,6 +139,59 @@ export const luatoolsLogin = () => invoke<string>("luatools_login");
  */
 export const appUpdateCheck = () => invoke<string>("app_update_check");
 export const appUpdateInstall = () => invoke<string>("app_update_install");
+
+export type DenuvoTag = {
+  name: string;
+  slug: string;
+  color: string;
+};
+
+export type DenuvoFix = {
+  id: string;
+  title: string;
+  description: string;
+  tags: DenuvoTag[];
+  hasManifest: boolean;
+  hasFix: boolean;
+  manifestFilename: string;
+  fixFilename: string;
+  createdAt: string;
+  applied: boolean;
+};
+
+export type DenuvoGame = {
+  appid: number;
+  title: string;
+  headerImage: string;
+  fixCount: number;
+  tags: DenuvoTag[];
+  inLibrary: boolean;
+  hasLua: boolean;
+  installed: boolean;
+  installDir: string;
+  fixes: DenuvoFix[];
+  error: string;
+};
+
+export type DenuvoScan = {
+  loggedIn: boolean;
+  totalListings: number;
+  games: DenuvoGame[];
+  error: string;
+};
+
+/** Intersects the local Steam library with lua.tools' Denuvo catalogue,
+    including each game's fixes and applied records. */
+export const denuvoScan = () => invoke<DenuvoScan>("denuvo_scan");
+
+export const denuvoManifest = (appid: number, fixId: string) =>
+  run("denuvo_manifest", { appid, fixId });
+
+export const denuvoApplyFix = (appid: number, fixId: string) =>
+  run("denuvo_apply_fix", { appid, fixId });
+
+export const denuvoRevert = (appid: number, fixId: string) =>
+  run("denuvo_revert", { appid, fixId });
 
 /**
  * Every mutating command returns a human message on success and a human

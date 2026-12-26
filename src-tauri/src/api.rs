@@ -1277,7 +1277,7 @@ fn peek_archive(bytes: &[u8]) -> Result<(String, String), String> {
 /// `..`, and an archive can be much larger after expansion than on the wire.
 /// Returns the file count, the lua bodies (which name the depots to fetch) and
 /// the key.vdf body the source ships beside them.
-fn extract_archive(bytes: &[u8], root: &Path, appid: u32) -> Result<(usize, String, String), String> {
+pub(crate) fn extract_archive(bytes: &[u8], root: &Path, appid: u32) -> Result<(usize, String, String), String> {
     let cursor = std::io::Cursor::new(bytes);
     let mut zip = zip::ZipArchive::new(cursor).map_err(|e| format!("archivio non valido: {e}"))?;
 

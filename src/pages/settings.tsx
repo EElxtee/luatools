@@ -1,6 +1,7 @@
 import {
   Check,
   Copy,
+  Database,
   Download,
   FolderOpen,
   FolderSearch,
@@ -14,6 +15,7 @@ import {
   RotateCcw,
   Save,
   Server,
+  SlidersHorizontal,
   Terminal,
   Upload,
 } from "lucide-react";
@@ -75,7 +77,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-[12px] font-medium text-foreground/85">
+      <Label className="text-[12px] font-medium text-foreground">
         {label}
       </Label>
       {onChange ? (
@@ -84,8 +86,8 @@ function Field({
           onChange={(event) => onChange(event.target.value)}
           className={
             mono
-              ? "h-[34px] border-border bg-surface-2 font-mono text-[11.5px] text-muted-foreground"
-              : "h-[34px] border-border bg-surface-2 text-[12px]"
+              ? "h-9 font-mono text-[11.5px] text-muted-foreground"
+              : "h-9 text-[12px]"
           }
         />
       ) : null}
@@ -160,7 +162,7 @@ function AppearanceSlot({
             className="size-full object-contain p-1.5 opacity-30"
           />
         ) : (
-          <div className="flex size-full items-center justify-center bg-[radial-gradient(120%_120%_at_50%_0%,#191b24_0%,#0c0d12_100%)]">
+          <div className="flex size-full items-center justify-center bg-surface-2">
             <img src="/logo.png" alt="" className="h-9 object-contain opacity-35" />
           </div>
         )}
@@ -175,7 +177,7 @@ function AppearanceSlot({
           <Button
             variant="outline"
             size="sm"
-            className="h-7 gap-1.5 border-border bg-surface-2 px-2.5 text-[11.5px]"
+            className="h-7 gap-1.5 px-2.5 text-[11.5px]"
             onClick={() => void act("set_appearance", { kind })}
           >
             <Upload className="size-[12px]" /> {t("Scegli")}
@@ -325,16 +327,16 @@ export function SettingsPage() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-6 pt-4 pb-6">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-6 pt-5 pb-8">
         <PageHeader
-          eyebrow="Configuration"
+          eyebrow={t("Configurazione")}
           title={t("Impostazioni")}
           subtitle={t("Percorsi, sorgenti e comportamento dell'app.")}
           actions={
             <Button
               size="sm"
               disabled={!dirty}
-              className="h-8 gap-1.5 text-[12px] font-semibold disabled:opacity-40"
+              className="h-8 gap-1.5 text-[12px] disabled:opacity-40"
               onClick={() =>
                 void act("apply_settings", { patch: draft })
               }
@@ -344,25 +346,29 @@ export function SettingsPage() {
           }
         />
 
-        <Tabs defaultValue="general" className="gap-4">
-          <TabsList className="h-8 gap-0.5 border border-border bg-card p-0.5">
-            <TabsTrigger value="general" className="h-7 px-3 text-[12px]">
+        <Tabs defaultValue="general" className="gap-5">
+          <TabsList className="cat-tabs">
+            <TabsTrigger value="general" className="cat-tab">
+              <SlidersHorizontal className="size-[14px]" strokeWidth={1.9} />
               {t("Generale")}
             </TabsTrigger>
-            <TabsTrigger value="sources" className="h-7 px-3 text-[12px]">
+            <TabsTrigger value="sources" className="cat-tab">
+              <Database className="size-[14px]" strokeWidth={1.9} />
               {t("Sorgenti")}
             </TabsTrigger>
-            <TabsTrigger value="appearance" className="h-7 px-3 text-[12px]">
+            <TabsTrigger value="appearance" className="cat-tab">
+              <Palette className="size-[14px]" strokeWidth={1.9} />
               {t("Aspetto")}
             </TabsTrigger>
-            <TabsTrigger value="data" className="h-7 px-3 text-[12px]">
+            <TabsTrigger value="data" className="cat-tab">
+              <HardDrive className="size-[14px]" strokeWidth={1.9} />
               {t("Dati")}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="general">
             <div className="flex flex-col gap-3">
-              <Card className="gap-0 border-border/90 bg-card p-4 shadow-none">
+              <Card className="gap-0 p-4">
                 <div className="mb-3 flex items-center gap-2">
                   <Languages className="size-[14px] text-faint" />
                   <span className="text-[12.5px] font-semibold text-foreground">
@@ -378,7 +384,7 @@ export function SettingsPage() {
                 />
               </Card>
 
-              <Card className="gap-0 border-border/90 bg-card p-4 shadow-none">
+              <Card className="gap-0 p-4">
                 <div className="mb-3 flex items-center gap-2">
                   <FolderSearch className="size-[14px] text-faint" />
                   <span className="text-[12.5px] font-semibold text-foreground">
@@ -406,7 +412,7 @@ export function SettingsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1.5 border-border bg-surface-2 text-[12px]"
+                    className="h-8 gap-1.5 text-[12px]"
                     onClick={() => void browse()}
                   >
                     <FolderSearch className="size-[13px]" /> {t("Sfoglia")}
@@ -414,7 +420,7 @@ export function SettingsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1.5 border-border bg-surface-2 text-[12px]"
+                    className="h-8 gap-1.5 text-[12px]"
                     onClick={() => void act("open_data_dir")}
                   >
                     <FolderOpen className="size-[13px]" /> {t("Cartella dati")}
@@ -469,7 +475,7 @@ export function SettingsPage() {
                       }))
                     }
                   >
-                    <SelectTrigger className="h-[32px] w-[148px] shrink-0 border-border bg-surface-2 text-[12px]">
+                    <SelectTrigger className="h-9 w-[160px] shrink-0 text-[12px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -490,7 +496,7 @@ export function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="sources">
-            <Card className="gap-0 border-border/90 bg-card p-4 shadow-none">
+            <Card className="gap-0 p-4">
               <div className="mb-3 flex items-center gap-2">
                 <Server className="size-[14px] text-faint" />
                 <span className="text-[12.5px] font-semibold text-foreground">
@@ -512,7 +518,7 @@ export function SettingsPage() {
                     }
                     rows={5}
                     spellCheck={false}
-                    className="border-border bg-surface-2 font-mono text-[11.5px] text-muted-foreground"
+                    className="font-mono text-[11.5px] text-muted-foreground"
                   />
                 </Field>
 
@@ -542,7 +548,7 @@ export function SettingsPage() {
               </div>
             </Card>
 
-            <Card className="mt-3 gap-0 border-border/90 bg-card p-4 shadow-none">
+            <Card className="mt-3 gap-0 p-4">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <Link2 className="size-[14px] text-faint" />
@@ -553,7 +559,7 @@ export function SettingsPage() {
                 <span
                   className={cn(
                     "text-[11px] font-medium",
-                    draft.luatoolsCookie ? "text-[#48c78e]" : "text-faint",
+                    draft.luatoolsCookie ? "text-ok" : "text-faint",
                   )}
                 >
                   {draft.luatoolsCookie ? t("Collegato") : t("Non collegato")}
@@ -565,7 +571,7 @@ export function SettingsPage() {
                   <Button
                     size="sm"
                     disabled={signingIn}
-                    className="h-8 gap-1.5 text-[12px] font-semibold"
+                    className="h-8 gap-1.5 text-[12px]"
                     onClick={() => void signIn()}
                   >
                     <LogIn className="size-[13px]" />{" "}
@@ -607,7 +613,7 @@ export function SettingsPage() {
 
           <TabsContent value="appearance">
             <div className="flex flex-col gap-3">
-              <Card className="gap-0 border-border/90 bg-card p-4 shadow-none">
+              <Card className="gap-0 p-4">
                 <div className="mb-3 flex items-center gap-2">
                   <Palette className="size-[14px] text-faint" />
                   <span className="text-[12.5px] font-semibold text-foreground">
@@ -682,7 +688,7 @@ export function SettingsPage() {
                   <ToggleRow
                     title={t("Sfocatura pannelli")}
                     hint={t(
-                      "Vetro smerigliato su barra laterale, titlebar e menu. Spegnilo per un look più netto e meno GPU.",
+                      "Vetro smerigliato su pannelli, barra e menu. Spegnilo per un look più netto e meno GPU.",
                     )}
                     checked={draft.glass}
                     onChange={(checked) =>
@@ -692,7 +698,7 @@ export function SettingsPage() {
                 </div>
               </Card>
 
-              <Card className="gap-0 border-border/90 bg-card p-4 shadow-none">
+              <Card className="gap-0 p-4">
                 <div className="mb-1 flex items-center gap-2">
                   <ImageIcon className="size-[14px] text-faint" />
                   <span className="text-[12.5px] font-semibold text-foreground">
@@ -701,7 +707,7 @@ export function SettingsPage() {
                 </div>
                 <p className="mb-4 text-[11px] leading-relaxed text-faint">
                   {t(
-                    "Le immagini vengono copiate nella cartella dati: puoi spostare o cancellare l'originale. Con uno sfondo attivo la barra laterale diventa traslucida.",
+                    "Le immagini vengono copiate nella cartella dati: puoi spostare o cancellare l'originale. Con uno sfondo attivo i pannelli diventano traslucidi.",
                   )}
                 </p>
 
@@ -728,7 +734,7 @@ export function SettingsPage() {
 
           <TabsContent value="data">
             <div className="flex flex-col gap-3">
-              <Card className="gap-0 border-border/90 bg-card p-4 shadow-none">
+              <Card className="gap-0 p-4">
                 <div className="mb-3 flex items-center gap-2">
                   <HardDrive className="size-[14px] text-faint" />
                   <span className="text-[12.5px] font-semibold text-foreground">
@@ -744,12 +750,12 @@ export function SettingsPage() {
                     <Input
                       readOnly
                       value={snap.dataDir}
-                      className="h-[34px] border-border bg-surface-2 font-mono text-[11.5px] text-muted-foreground"
+                      className="h-9 font-mono text-[11.5px] text-muted-foreground"
                     />
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-[34px] shrink-0 gap-1.5 border-border bg-surface-2 text-[12px]"
+                      className="h-9 shrink-0 gap-1.5 text-[12px]"
                       onClick={() => void act("open_data_dir")}
                     >
                       <FolderOpen className="size-[13px]" /> {t("Apri")}
@@ -761,7 +767,7 @@ export function SettingsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1.5 border-border bg-surface-2 text-[12px]"
+                    className="h-8 gap-1.5 text-[12px]"
                     onClick={() => void act("clear_covers")}
                   >
                     <ImageIcon className="size-[13px]" /> {t("Ricarica copertine")}
@@ -769,7 +775,7 @@ export function SettingsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1.5 border-border bg-surface-2 text-[12px]"
+                    className="h-8 gap-1.5 text-[12px]"
                     onClick={() => void act("export_logs")}
                   >
                     <Terminal className="size-[13px]" /> {t("Esporta log")}
@@ -777,7 +783,7 @@ export function SettingsPage() {
                 </div>
               </Card>
 
-              <Card className="gap-0 border-border/90 bg-card p-4 shadow-none">
+              <Card className="gap-0 p-4">
                 <div className="mb-3 flex items-center gap-2">
                   <Server className="size-[14px] text-faint" />
                   <span className="text-[12.5px] font-semibold text-foreground">
@@ -798,12 +804,12 @@ export function SettingsPage() {
                   <Input
                     readOnly
                     value={`http://127.0.0.1:${snap.port}`}
-                    className="h-[34px] border-border bg-surface-2 font-mono text-[11.5px] text-muted-foreground"
+                    className="h-9 font-mono text-[11.5px] text-muted-foreground"
                   />
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-[34px] shrink-0 gap-1.5 border-border bg-surface-2 text-[12px]"
+                    className="h-9 shrink-0 gap-1.5 text-[12px]"
                     onClick={async () => {
                       const ok = await act("copy_api");
                       if (ok) {
@@ -827,7 +833,7 @@ export function SettingsPage() {
                 </p>
               </Card>
 
-              <Card className="gap-0 border-border/90 bg-card p-4 shadow-none">
+              <Card className="gap-0 p-4">
                 <div className="mb-3 flex items-center gap-2">
                   <RefreshCw className="size-[14px] text-faint" />
                   <span className="text-[12.5px] font-semibold text-foreground">
@@ -840,7 +846,7 @@ export function SettingsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1.5 border-border bg-surface-2 text-[12px]"
+                    className="h-8 gap-1.5 text-[12px]"
                     disabled={updating}
                     onClick={() => void checkAppUpdate()}
                   >

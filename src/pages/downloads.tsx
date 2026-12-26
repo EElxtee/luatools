@@ -26,17 +26,17 @@ function Row({ item }: { item: Download }) {
   const queued = item.phaseKind === 1;
 
   return (
-    <div className="flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors duration-150 hover:bg-white/[0.025]">
+    <div className="flex items-center gap-3.5 px-4 py-3 transition-colors duration-150 hover:bg-surface-2/50">
       <span
         className={cn(
-          "flex size-[28px] shrink-0 items-center justify-center rounded-md",
+          "flex size-[30px] shrink-0 items-center justify-center rounded-md border",
           failed
-            ? "bg-err/10"
+            ? "border-err/25 bg-err/10"
             : done
-              ? "bg-ok/10"
+              ? "border-ok/25 bg-ok/10"
               : queued
-                ? "bg-white/[0.04]"
-                : "bg-primary/10",
+                ? "border-border bg-surface-2"
+                : "border-primary/25 bg-primary/10",
         )}
       >
         {failed ? (
@@ -52,14 +52,12 @@ function Row({ item }: { item: Download }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="truncate text-[12.5px] font-medium text-foreground/90">
+          <span className="truncate text-[12.5px] font-medium text-foreground">
             {item.title}
           </span>
           <ToneBadge
             label={localize(lang, item.phase)}
-            tone={
-              failed ? 3 : done ? 1 : queued ? 0 : 4
-            }
+            tone={failed ? 3 : done ? 1 : queued ? 0 : 4}
           />
           <span className="truncate font-mono text-[10.5px] text-faint">
             {item.appid}
@@ -67,7 +65,7 @@ function Row({ item }: { item: Download }) {
         </div>
 
         {!queued ? (
-          <div className="mt-1.5 flex items-center gap-2.5">
+          <div className="mt-2 flex items-center gap-2.5">
             <Progress
               value={Math.round(item.progress * 100)}
               className={cn(
@@ -78,11 +76,11 @@ function Row({ item }: { item: Download }) {
                 !failed && !done && "[&>*]:bg-primary",
               )}
             />
-            <span className="font-mono text-[10.5px] text-faint">
+            <span className="font-mono text-[10.5px] text-muted-foreground tabular-nums">
               {Math.round(item.progress * 100)}%
             </span>
             {item.size ? (
-              <span className="text-[10.5px] text-faint">{item.size}</span>
+              <span className="font-mono text-[10.5px] text-faint">{item.size}</span>
             ) : null}
             {item.source ? (
               <span className="truncate text-[10.5px] text-faint">
@@ -137,7 +135,7 @@ function Group({
   return (
     <div className="flex flex-col gap-2.5">
       <SectionHeading title={title} hint={hint} />
-      <Card className="gap-0 border-border/90 bg-card p-1 shadow-none">
+      <Card className="list-divided gap-0 overflow-hidden py-0">
         {items.map((item) => (
           <Row key={item.appid} item={item} />
         ))}
@@ -156,9 +154,9 @@ export function DownloadsPage() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-6 pt-4 pb-6">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-6 pt-5 pb-8">
         <PageHeader
-          eyebrow="Transfers"
+          eyebrow={t("Trasferimenti")}
           title={t("Download")}
           subtitle={
             snap.downloads.length === 0
@@ -179,7 +177,7 @@ export function DownloadsPage() {
         />
 
         {snap.downloads.length === 0 ? (
-          <Card className="h-[320px] gap-0 overflow-hidden border-border/90 bg-card p-0 shadow-none">
+          <Card className="h-[320px] gap-0 overflow-hidden p-0">
             <EmptyState
               icon={Inbox}
               title={t("Nessun download")}
@@ -189,7 +187,7 @@ export function DownloadsPage() {
             />
           </Card>
         ) : (
-          <div className="stagger flex flex-col gap-5">
+          <div className="stagger flex flex-col gap-6">
             <Group
               title={t("In corso")}
               hint={active.length ? t("{n} attivi", { n: active.length }) : ""}

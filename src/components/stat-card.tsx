@@ -1,7 +1,15 @@
-import { Card } from "@/components/ui/card";
 import { toneColor } from "@/components/tone-badge";
 import { cn } from "@/lib/utils";
 
+const STATUS_DOT: Record<number, string> = {
+  0: "bg-faint/50",
+  1: "bg-ok",
+  2: "bg-warn",
+  3: "bg-err",
+  4: "bg-primary",
+};
+
+/** One block of the overview stat strip. */
 export function StatCard({
   label,
   value,
@@ -16,22 +24,28 @@ export function StatCard({
   tone?: number;
 }) {
   return (
-    <Card className="stat-card relative gap-0 overflow-hidden rounded-lg border-border/90 bg-card px-3.5 py-3 shadow-none">
-      <div className="flex items-center gap-2">
-        <span className="flex size-[22px] items-center justify-center rounded-md bg-surface-3/80">
+    <div className="stat-cell">
+      <span
+        className={cn(
+          "absolute top-4 right-4 size-[6px] rounded-full",
+          STATUS_DOT[tone] ?? STATUS_DOT[0],
+        )}
+      />
+      <div className="flex items-center gap-2.5">
+        <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg border border-border bg-surface-2">
           <Icon
-            className={cn("size-[12.5px]", toneColor(tone || 0))}
-            strokeWidth={2}
+            className={cn("size-[15px] shrink-0", toneColor(tone || 0))}
+            strokeWidth={1.9}
           />
         </span>
         <span className="truncate text-[11.5px] font-medium text-muted-foreground">
           {label}
         </span>
       </div>
-      <div className="mt-1.5 text-[22px] leading-none font-semibold tracking-[-0.03em] text-foreground">
+      <div className="tnum mt-3.5 text-[26px] leading-none font-semibold tracking-[-0.015em] text-foreground">
         {value}
       </div>
-      <div className="mt-1 truncate text-[11px] text-faint">{hint}</div>
-    </Card>
+      <div className="mt-2 truncate font-mono text-[10.5px] text-faint">{hint}</div>
+    </div>
   );
 }

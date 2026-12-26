@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const TONES = {
-  0: "border-border bg-surface-3/70 text-muted-foreground",
+  0: "border-border bg-surface-2 text-muted-foreground",
   1: "border-ok/25 bg-ok/10 text-ok",
   2: "border-warn/25 bg-warn/10 text-warn",
   3: "border-err/25 bg-err/10 text-err",
@@ -25,12 +25,12 @@ export function ToneBadge({
     <Badge
       variant="outline"
       className={cn(
-        "h-[19px] gap-1 rounded-[5px] px-1.5 py-0 text-[10.5px] font-semibold tracking-[0.01em]",
+        "h-[21px] gap-1.5 rounded-full px-2 py-0 font-sans text-[10.5px] font-medium tracking-[0.005em] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
         TONES[(tone as 0 | 1 | 2 | 3 | 4) in TONES ? (tone as 0 | 1 | 2 | 3 | 4) : 0],
         className,
       )}
     >
-      {dot ? <span className="size-[4.5px] rounded-full bg-current" /> : null}
+      {dot ? <span className="size-[6px] shrink-0 rounded-full bg-current" /> : null}
       {label}
     </Badge>
   );

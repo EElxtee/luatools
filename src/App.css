@@ -3,84 +3,107 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* LuaTools palette. Dark is the only mode; the light block exists so the
-   shadcn tokens stay resolvable if a light surface is ever needed. */
-:root {
-  --radius: 0.625rem;
+/* ---------------------------------------------------------------- fonts -- */
+/* IBM Plex Sans (UI + headings) and JetBrains Mono (technical), bundled
+   offline as variable fonts so every weight stays on the real axis. */
 
-  --background: #101114;
-  --foreground: #f1f2f5;
-  --card: #181a20;
-  --card-foreground: #f1f2f5;
-  --popover: #1d2027;
-  --popover-foreground: #f1f2f5;
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("./assets/fonts/PlexSans-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("./assets/fonts/JetBrainsMono-var.woff2") format("woff2");
+}
+
+/* LuaTools — "SLATE": a calm desktop utility. Matte graphite surfaces, hairline
+   borders, a single user-chosen accent, quiet depth. No glows, no neon.
+   The accent is whatever the user picked; everything else stays neutral. */
+
+:root {
+  --radius: 0.5rem;
+
+  --background: #0f1116;
+  --foreground: #e7eaf0;
+  --card: #161920;
+  --card-foreground: #e7eaf0;
+  --popover: #1b1f28;
+  --popover-foreground: #e7eaf0;
   --primary: #8b7cff;
-  --primary-foreground: #12131a;
-  --secondary: #1d2027;
-  --secondary-foreground: #f1f2f5;
-  --muted: #1d2027;
-  --muted-foreground: #9297a3;
-  --accent: #242832;
-  --accent-foreground: #f1f2f5;
-  --destructive: #e36b75;
-  --border: #292c35;
-  --input: #292c35;
+  --primary-foreground: #ffffff;
+  --secondary: #1d212b;
+  --secondary-foreground: #e7eaf0;
+  --muted: #1a1e27;
+  --muted-foreground: #98a1b3;
+  --accent: #222733;
+  --accent-foreground: #e7eaf0;
+  --destructive: #ef5b64;
+  --border: #262b36;
+  --input: #333a48;
   --ring: #8b7cff;
 
-  --sidebar: #131419;
-  --sidebar-foreground: #f1f2f5;
+  --sidebar: #12151c;
+  --sidebar-foreground: #e7eaf0;
   --sidebar-primary: #8b7cff;
-  --sidebar-primary-foreground: #12131a;
-  --sidebar-accent: #242832;
-  --sidebar-accent-foreground: #f1f2f5;
-  --sidebar-border: #292c35;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #222733;
+  --sidebar-accent-foreground: #e7eaf0;
+  --sidebar-border: #262b36;
   --sidebar-ring: #8b7cff;
 
-  --ok: #48c78e;
-  --warn: #e8b45a;
-  --err: #e36b75;
-  --faint: #666c79;
-  --surface-2: #1d2027;
-  --surface-3: #242832;
+  --ok: #45c486;
+  --warn: #e0a94a;
+  --err: #ef5b64;
+  --faint: #697286;
+  --surface-2: #1c202a;
+  --surface-3: #242936;
 }
 
 .dark {
-  --background: #101114;
-  --foreground: #f1f2f5;
-  --card: #181a20;
-  --card-foreground: #f1f2f5;
-  --popover: #1d2027;
-  --popover-foreground: #f1f2f5;
+  --background: #0f1116;
+  --foreground: #e7eaf0;
+  --card: #161920;
+  --card-foreground: #e7eaf0;
+  --popover: #1b1f28;
+  --popover-foreground: #e7eaf0;
   --primary: #8b7cff;
-  --primary-foreground: #12131a;
-  --secondary: #1d2027;
-  --secondary-foreground: #f1f2f5;
-  --muted: #1d2027;
-  --muted-foreground: #9297a3;
-  --accent: #242832;
-  --accent-foreground: #f1f2f5;
-  --destructive: #e36b75;
-  --border: #292c35;
-  --input: #292c35;
+  --primary-foreground: #ffffff;
+  --secondary: #1d212b;
+  --secondary-foreground: #e7eaf0;
+  --muted: #1a1e27;
+  --muted-foreground: #98a1b3;
+  --accent: #222733;
+  --accent-foreground: #e7eaf0;
+  --destructive: #ef5b64;
+  --border: #262b36;
+  --input: #333a48;
   --ring: #8b7cff;
-  --sidebar: #131419;
-  --sidebar-foreground: #f1f2f5;
+  --sidebar: #12151c;
+  --sidebar-foreground: #e7eaf0;
   --sidebar-primary: #8b7cff;
-  --sidebar-primary-foreground: #12131a;
-  --sidebar-accent: #242832;
-  --sidebar-accent-foreground: #f1f2f5;
-  --sidebar-border: #292c35;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #222733;
+  --sidebar-accent-foreground: #e7eaf0;
+  --sidebar-border: #262b36;
   --sidebar-ring: #8b7cff;
 }
 
 @theme inline {
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -136,6 +159,13 @@
     user-select: none;
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+
   /* Inputs are the one place text selection belongs. */
   input,
   textarea {
@@ -152,20 +182,123 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #2a2e37;
+    background: #2f3542;
     border: 3px solid transparent;
     background-clip: content-box;
-    border-radius: 8px;
+    border-radius: 99px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a3f4b;
+    background: #3d4454;
     background-clip: content-box;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 }
 
-@utility drag-region {
-  -webkit-app-region: drag;
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Generic panel used across pages: matte card, hairline border, quiet shadow.
+   With glass on it lets a user wallpaper glow faintly through. */
+.panel {
+  border-radius: 12px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+[data-glass="on"] .panel {
+  background-color: color-mix(in oklab, var(--card) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+/* ------------------------------------------------------------- app bar -- */
+
+.app-bar {
+  background-color: #12151c;
+  border-bottom: 1px solid var(--border);
+}
+
+[data-glass="on"] .app-bar {
+  background-color: color-mix(in oklab, #12151c 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+.nav-tab {
+  position: relative;
+  align-self: center;
+  display: flex;
+  height: 32px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.nav-tab:hover {
+  color: var(--foreground);
+  background-color: rgba(255, 255, 255, 0.045);
+}
+
+.nav-tab[data-active="true"] {
+  color: var(--foreground);
+  border-color: color-mix(in oklab, var(--primary) 28%, transparent);
+  background-color: color-mix(in oklab, var(--primary) 13%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.nav-tab[data-active="true"] svg {
+  color: var(--primary);
+}
+
+.app-bar-btn {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.app-bar-btn:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: var(--foreground);
+}
+
+.app-bar-btn[data-danger="true"]:hover {
+  background-color: var(--err);
+  color: #ffffff;
 }
 
 /* -------------------------------------------------------------- motion -- */
@@ -173,20 +306,18 @@
 @keyframes lt-page-in {
   from {
     opacity: 0;
-    transform: translateY(9px) scale(0.995);
-    filter: blur(3px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: blur(0);
   }
 }
 
 @keyframes lt-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -197,7 +328,7 @@
 @keyframes lt-pop {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    transform: translateY(4px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -205,67 +336,361 @@
   }
 }
 
-@keyframes lt-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(4%, -3%, 0) scale(1.09);
-  }
-}
-
-@keyframes lt-sweep {
-  from {
-    transform: translateX(-140%) skewX(-14deg);
-  }
-  to {
-    transform: translateX(140%) skewX(-14deg);
-  }
-}
-
-@keyframes lt-shimmer {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 200% 50%;
-  }
-}
-
-/* Whole-page entrance. Every navigation remounts the wrapper, so the motion
-   reads as a deliberate cut rather than content popping in. */
 .page-enter {
-  animation: lt-page-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lt-page-in 200ms ease-out both;
 }
 
-/* Children rise in sequence. Capped at twelve: past that the delay is noise. */
 .stagger > * {
-  animation: lt-rise 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lt-rise 240ms ease-out both;
 }
 
-.stagger > *:nth-child(1) { animation-delay: 20ms; }
-.stagger > *:nth-child(2) { animation-delay: 45ms; }
-.stagger > *:nth-child(3) { animation-delay: 70ms; }
-.stagger > *:nth-child(4) { animation-delay: 95ms; }
-.stagger > *:nth-child(5) { animation-delay: 120ms; }
-.stagger > *:nth-child(6) { animation-delay: 145ms; }
-.stagger > *:nth-child(7) { animation-delay: 170ms; }
-.stagger > *:nth-child(8) { animation-delay: 195ms; }
-.stagger > *:nth-child(9) { animation-delay: 220ms; }
-.stagger > *:nth-child(10) { animation-delay: 245ms; }
-.stagger > *:nth-child(11) { animation-delay: 270ms; }
-.stagger > *:nth-child(12) { animation-delay: 295ms; }
+.stagger > *:nth-child(1) { animation-delay: 10ms; }
+.stagger > *:nth-child(2) { animation-delay: 25ms; }
+.stagger > *:nth-child(3) { animation-delay: 40ms; }
+.stagger > *:nth-child(4) { animation-delay: 55ms; }
+.stagger > *:nth-child(5) { animation-delay: 70ms; }
+.stagger > *:nth-child(6) { animation-delay: 85ms; }
+.stagger > *:nth-child(7) { animation-delay: 100ms; }
+.stagger > *:nth-child(8) { animation-delay: 115ms; }
+.stagger > *:nth-child(9) { animation-delay: 130ms; }
+.stagger > *:nth-child(10) { animation-delay: 145ms; }
+.stagger > *:nth-child(11) { animation-delay: 160ms; }
+.stagger > *:nth-child(12) { animation-delay: 175ms; }
 
 .toast-in {
-  animation: lt-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lt-pop 180ms ease-out both;
+}
+
+/* ------------------------------------------------------------- surfaces -- */
+
+[data-slot="card"] {
+  border-color: var(--border);
+  border-radius: 12px;
+  background-color: var(--card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: border-color 160ms ease;
+}
+
+[data-glass="on"] [data-slot="card"] {
+  background-color: color-mix(in oklab, var(--card) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+[data-slot="input"],
+[data-slot="textarea"],
+[data-slot="select-trigger"] {
+  border-color: rgba(255, 255, 255, 0.09);
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.04);
+  box-shadow: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+[data-slot="input"]:hover,
+[data-slot="textarea"]:hover,
+[data-slot="select-trigger"]:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+[data-slot="input"]:focus-visible,
+[data-slot="textarea"]:focus-visible,
+[data-slot="select-trigger"]:focus-visible {
+  border-color: color-mix(in oklab, var(--primary) 65%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+/* Buttons: compact, rounded 7px, solid accent for primary. */
+[data-slot="button"] {
+  font-weight: 500;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease,
+    color 150ms ease, filter 150ms ease;
+}
+
+[data-slot="button"][data-variant="default"] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+[data-slot="button"][data-variant="default"]:hover {
+  filter: brightness(1.08);
+}
+
+[data-slot="button"][data-variant="outline"] {
+  border-color: var(--border);
+  background-color: rgba(255, 255, 255, 0.025);
+  color: var(--foreground);
+  box-shadow: none;
+}
+
+[data-slot="button"][data-variant="outline"]:hover {
+  border-color: var(--input);
+  background-color: var(--accent);
+  color: var(--foreground);
+}
+
+[data-slot="button"][data-variant="ghost"]:hover {
+  background-color: var(--accent);
+  color: var(--foreground);
+}
+
+[data-slot="dropdown-menu-content"],
+[data-slot="select-content"],
+[data-slot="popover-content"] {
+  border-color: var(--border);
+  border-radius: 10px;
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+[data-glass="on"] [data-slot="dropdown-menu-content"],
+[data-glass="on"] [data-slot="select-content"],
+[data-glass="on"] [data-slot="popover-content"] {
+  background-color: color-mix(in oklab, var(--popover) 92%, transparent);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+}
+
+[data-slot="tooltip-content"] {
+  border: 1px solid #343b4a;
+  border-radius: 6px;
+  background-color: #262c38;
+  color: var(--foreground);
+  font-size: 11.5px;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.6);
+}
+
+/* Tabs: quiet segmented control. */
+[data-slot="tabs-list"] {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-2);
+  padding: 2px;
+}
+
+[data-slot="tabs-trigger"] {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+[data-slot="tabs-trigger"][data-state="active"] {
+  background-color: var(--surface-3);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Category switches: segmented pill container shared by Settings and Fix.
+   Active pill gets a quiet accent tint instead of a hard fill. */
+.cat-tabs {
+  display: inline-flex;
+  height: auto;
+  width: fit-content;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--surface-2);
+}
+
+.cat-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease,
+    border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cat-tab svg {
+  color: var(--faint);
+  transition: color 150ms ease;
+}
+
+.cat-tab:hover {
+  color: var(--foreground);
+  background-color: color-mix(in oklab, var(--surface-3) 75%, transparent);
+}
+
+.cat-tab:hover svg {
+  color: var(--muted-foreground);
+}
+
+.cat-tab[data-active="true"],
+.cat-tab[data-state="active"] {
+  color: var(--foreground);
+  border-color: color-mix(in oklab, var(--primary) 30%, transparent);
+  background-color: color-mix(in oklab, var(--primary) 13%, var(--surface-3));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.cat-tab[data-active="true"] svg,
+.cat-tab[data-state="active"] svg {
+  color: var(--primary);
+}
+
+.cat-tab-badge {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: var(--surface-3);
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.cat-tab[data-active="true"] .cat-tab-badge,
+.cat-tab[data-state="active"] .cat-tab-badge {
+  background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  color: var(--primary);
+}
+
+/* ---------------------------------------------------------- stat strip -- */
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat-cell {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 16px 15px;
+  border-radius: 12px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+[data-glass="on"] .stat-cell {
+  background-color: color-mix(in oklab, var(--card) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+.stat-cell:hover {
+  border-color: color-mix(in oklab, var(--primary) 26%, var(--border));
+}
+
+.progress-live > * {
+  opacity: 0.92;
+}
+
+.list-divided > * + * {
+  border-top: 1px solid var(--border);
+}
+
+/* Denuvo fix inset. */
+.fix-block {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+.fix-block[data-applied="true"] {
+  border-color: color-mix(in oklab, var(--ok) 40%, transparent);
+  background-color: color-mix(in oklab, var(--ok) 7%, transparent);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--primary) 38%, transparent);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------- gates -- */
+
+/* Cosmetic switches set on <html> by the shell. */
+[data-glass="off"] [class*="backdrop-blur"],
+[data-glass="off"] .panel,
+[data-glass="off"] .stat-cell,
+[data-glass="off"] .app-bar,
+[data-glass="off"] [data-slot="card"],
+[data-glass="off"] [data-slot="dropdown-menu-content"],
+[data-glass="off"] [data-slot="select-content"],
+[data-glass="off"] [data-slot="popover-content"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-glass="off"] .panel,
+[data-glass="off"] .stat-cell,
+[data-glass="off"] [data-slot="card"] {
+  background-color: var(--card);
+}
+
+[data-glass="off"] .app-bar {
+  background-color: #12151c;
+}
+
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .stagger > *,
+  .toast-in,
+  .splash-glow {
+    animation: none !important;
+  }
+
+  /* The boot choreography is decorative: with reduced motion the plate and
+     copy render in their final state and only the data gate is timed. */
+  .hc-grid,
+  .hc-frame,
+  .hc-glow,
+  .hc-plate,
+  .hc-halo,
+  .hc-logo,
+  .hc-scan,
+  .hc-sheen,
+  .hc-copy,
+  .hc-progress span,
+  .hc-status-dot,
+  .app-shell {
+    animation: none !important;
+  }
 }
 
 /* ------------------------------------------------------------ hypercore -- */
 
-/* Hypercore boot. The canvas paints the ignition and the particle field; the
-   DOM layers paint the glass. Each one only touches transform, opacity and
-   filter, so the whole open stays on the compositor. */
+/* Slate boot. The canvas paints the ignition and the particle field; the DOM
+   layers paint the plate. Each one only touches transform, opacity and filter,
+   so the whole open stays on the compositor. */
 
 .hc-root {
   position: fixed;
@@ -282,8 +707,8 @@
 .hc-backdrop {
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 120% at 50% 0%, #0e0f17 0%, #06070b 56%, #040407 100%);
-  transition: opacity 420ms ease-out;
+  background: radial-gradient(120% 120% at 50% 0%, #141821 0%, #0f1116 56%, #0a0c10 100%);
+  transition: opacity 380ms ease-out;
 }
 
 .hc-root[data-phase="out"] .hc-backdrop {
@@ -294,8 +719,8 @@
   position: absolute;
   inset: -10%;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.28) 1px, transparent 1px);
   background-size: 62px 62px;
   mask-image: radial-gradient(56% 54% at 50% 45%, black 6%, transparent 72%);
   opacity: 0;
@@ -308,7 +733,7 @@
   width: 100%;
   height: 100%;
   opacity: 1;
-  transition: opacity 340ms ease-out;
+  transition: opacity 300ms ease-out;
 }
 
 .hc-canvas--idle,
@@ -325,13 +750,13 @@
   margin: -38vmax 0 0 -38vmax;
   background: radial-gradient(
     circle,
-    color-mix(in oklab, var(--primary) 30%, transparent) 0%,
+    color-mix(in oklab, var(--primary) 18%, transparent) 0%,
     transparent 58%
   );
-  filter: blur(28px);
+  filter: blur(36px);
   opacity: 0;
   animation: hc-glow-in 1200ms 80ms ease-out both;
-  transition: opacity 420ms ease-out;
+  transition: opacity 380ms ease-out;
 }
 
 .hc-root[data-phase="out"] .hc-glow {
@@ -341,7 +766,7 @@
 .hc-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(72% 62% at 50% 48%, transparent 34%, rgba(0, 0, 0, 0.68) 100%);
+  background: radial-gradient(72% 62% at 50% 48%, transparent 34%, rgba(0, 0, 0, 0.6) 100%);
 }
 
 .hc-stage {
@@ -371,7 +796,7 @@
   position: absolute;
   width: 17px;
   height: 17px;
-  border: 0 solid rgba(255, 255, 255, 0.24);
+  border: 0 solid rgba(255, 255, 255, 0.2);
 }
 
 .hc-frame span:nth-child(1) {
@@ -379,7 +804,7 @@
   left: 0;
   border-top-width: 1px;
   border-left-width: 1px;
-  border-top-left-radius: 8px;
+  border-top-left-radius: 6px;
 }
 
 .hc-frame span:nth-child(2) {
@@ -387,7 +812,7 @@
   right: 0;
   border-top-width: 1px;
   border-right-width: 1px;
-  border-top-right-radius: 8px;
+  border-top-right-radius: 6px;
 }
 
 .hc-frame span:nth-child(3) {
@@ -395,7 +820,7 @@
   left: 0;
   border-bottom-width: 1px;
   border-left-width: 1px;
-  border-bottom-left-radius: 8px;
+  border-bottom-left-radius: 6px;
 }
 
 .hc-frame span:nth-child(4) {
@@ -403,7 +828,7 @@
   right: 0;
   border-right-width: 1px;
   border-bottom-width: 1px;
-  border-bottom-right-radius: 8px;
+  border-bottom-right-radius: 6px;
 }
 
 .hc-plate {
@@ -415,18 +840,17 @@
   justify-content: center;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 36px;
+  border-radius: 28px;
   background: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.08),
     rgba(255, 255, 255, 0.02) 55%,
-    rgba(255, 255, 255, 0.05)
+    rgba(255, 255, 255, 0.04)
   );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-    0 40px 90px -40px color-mix(in oklab, var(--primary) 85%, transparent);
-  backdrop-filter: blur(16px) saturate(1.15);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 40px 90px -44px rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(16px) saturate(1.1);
   transform-origin: center;
   translate: 0 0;
   scale: 1;
@@ -445,7 +869,7 @@
   animation: none;
   translate: var(--hc-dx, 0px) var(--hc-dy, 0px);
   scale: var(--hc-scale, 0.2);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 /* The entrance animations use fill: both, which would otherwise keep winning
@@ -466,10 +890,10 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in oklab, var(--primary) 70%, transparent),
+    color-mix(in oklab, var(--primary) 55%, transparent),
     transparent 68%
   );
-  filter: blur(16px);
+  filter: blur(18px);
   opacity: 0;
   animation: hc-halo 1400ms 400ms ease-in-out both;
 }
@@ -491,7 +915,7 @@
   background: linear-gradient(
     to bottom,
     transparent,
-    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.35),
     transparent
   );
   filter: blur(3px);
@@ -505,7 +929,7 @@
   background: linear-gradient(
     115deg,
     transparent 32%,
-    rgba(255, 255, 255, 0.34) 46%,
+    rgba(255, 255, 255, 0.22) 46%,
     transparent 60%
   );
   transform: translateX(-140%);
@@ -515,8 +939,8 @@
 .hc-edge {
   position: absolute;
   inset: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.055);
-  border-radius: 31px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 23px;
 }
 
 .hc-copy {
@@ -533,18 +957,20 @@
 }
 
 .hc-word {
-  font-size: 29px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: #fff;
-  text-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
 }
 
 .hc-tag {
   margin-top: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 9.5px;
-  letter-spacing: 0.52em;
+  letter-spacing: 0.42em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.36);
 }
@@ -563,12 +989,7 @@
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--primary) 55%, transparent),
-    var(--primary)
-  );
-  box-shadow: 0 0 12px var(--primary);
+  background: var(--primary);
   animation: hc-progress 1080ms 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
@@ -578,9 +999,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 9.5px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.4);
   white-space: nowrap;
@@ -597,14 +1018,13 @@
   height: 5px;
   border-radius: 50%;
   background: var(--primary);
-  box-shadow: 0 0 10px var(--primary);
   animation: hc-dot 1.6s ease-in-out infinite;
 }
 
-/* The shell settles under the departing overlay; the real titlebar mark
+/* The shell settles under the departing overlay; the real logo mark
    appears exactly where the plate landed. */
 [data-boot="reveal"] .app-shell {
-  animation: hc-shell-in 560ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: hc-shell-in 520ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 [data-boot="reveal"] [data-boot-logo] {
@@ -613,7 +1033,7 @@
 
 @keyframes hc-grid-in {
   to {
-    opacity: 0.05;
+    opacity: 0.035;
   }
 }
 
@@ -623,7 +1043,7 @@
     transform: scale(0.72);
   }
   to {
-    opacity: 0.55;
+    opacity: 0.5;
     transform: scale(1);
   }
 }
@@ -643,11 +1063,11 @@
   0% {
     opacity: 0;
     transform: scale(0.7) rotateX(16deg) translateY(8px);
-    filter: blur(16px) brightness(2);
+    filter: blur(16px) brightness(1.8);
   }
   55% {
     opacity: 1;
-    filter: blur(2px) brightness(1.25);
+    filter: blur(2px) brightness(1.15);
   }
   100% {
     opacity: 1;
@@ -660,7 +1080,7 @@
   from {
     opacity: 0;
     transform: scale(1.3);
-    filter: blur(14px) brightness(2.4) saturate(1.4);
+    filter: blur(14px) brightness(2) saturate(1.2);
   }
   to {
     opacity: 1;
@@ -675,11 +1095,11 @@
     transform: scale(0.88);
   }
   50% {
-    opacity: 0.95;
+    opacity: 0.8;
     transform: scale(1.04);
   }
   100% {
-    opacity: 0.45;
+    opacity: 0.4;
     transform: scale(1);
   }
 }
@@ -744,8 +1164,8 @@
 
 @keyframes hc-shell-in {
   from {
-    opacity: 0.45;
-    transform: scale(0.992);
+    opacity: 0.5;
+    transform: scale(0.994);
   }
   to {
     opacity: 1;
@@ -761,16 +1181,8 @@
 .splash-glow-a {
   background: radial-gradient(
     42% 44% at 50% 44%,
-    color-mix(in oklab, var(--primary) 34%, transparent),
+    color-mix(in oklab, var(--primary) 22%, transparent),
     transparent 70%
-  );
-}
-
-.splash-glow-b {
-  background: radial-gradient(
-    36% 40% at 68% 62%,
-    color-mix(in oklab, #4cc9f0 20%, transparent),
-    transparent 72%
   );
 }
 
@@ -781,8 +1193,8 @@
     transform: scale(1);
   }
   50% {
-    opacity: 0.85;
-    transform: scale(1.04);
+    opacity: 0.8;
+    transform: scale(1.03);
   }
 }
 
@@ -812,185 +1224,5 @@
   }
   to {
     width: 100%;
-  }
-}
-
-/* ---------------------------------------------------------- background -- */
-
-/* Two slow colour fields. They pick up the accent, so the room changes
-   temperature when the accent changes. */
-.aurora {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.38;
-  will-change: transform;
-}
-
-.aurora-a {
-  inset: -30% 45% 45% -25%;
-  background: radial-gradient(
-    circle at 35% 35%,
-    color-mix(in oklab, var(--primary) 52%, transparent),
-    transparent 62%
-  );
-  animation: lt-drift 26s ease-in-out infinite;
-}
-
-.aurora-b {
-  inset: 35% -30% -40% 40%;
-  background: radial-gradient(
-    circle at 60% 60%,
-    color-mix(in oklab, #4cc9f0 36%, transparent),
-    transparent 60%
-  );
-  animation: lt-drift 34s ease-in-out infinite reverse;
-}
-
-/* ------------------------------------------------------------- surfaces -- */
-
-[data-slot="card"] {
-  transition:
-    border-color 180ms ease,
-    box-shadow 260ms ease,
-    transform 260ms ease;
-}
-
-/* Primary button: a soft vertical gradient, an inner highlight and a sheen
-   that crosses on hover. */
-[data-slot="button"][data-variant="default"] {
-  position: relative;
-  overflow: hidden;
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--primary) 86%, white),
-    var(--primary)
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 10px 24px -16px var(--primary);
-}
-
-[data-slot="button"][data-variant="default"]::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  pointer-events: none;
-  background: linear-gradient(
-    110deg,
-    transparent 32%,
-    rgba(255, 255, 255, 0.42) 48%,
-    transparent 64%
-  );
-  transform: translateX(-140%) skewX(-14deg);
-  transition: transform 620ms ease;
-}
-
-[data-slot="button"][data-variant="default"]:hover::after {
-  transform: translateX(140%) skewX(-14deg);
-}
-
-/* Tabs: the active pill is tinted with the accent instead of plain surface. */
-[data-slot="tabs-trigger"][data-state="active"] {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--primary) 24%, var(--card)),
-    color-mix(in oklab, var(--primary) 9%, var(--card))
-  );
-  color: var(--foreground);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--primary) 34%, transparent),
-    0 10px 22px -16px var(--primary);
-}
-
-/* Sidebar: the active row gets a directional wash and the icon a glow. */
-.nav-active {
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--primary) 17%, transparent),
-    transparent 74%
-  );
-}
-
-.nav-active svg {
-  filter: drop-shadow(0 0 7px color-mix(in oklab, var(--primary) 55%, transparent));
-}
-
-/* Stat cards: a corner bloom that follows the accent. */
-.stat-card {
-  background-image: radial-gradient(
-    120% 120% at 100% 0%,
-    color-mix(in oklab, var(--primary) 11%, transparent),
-    transparent 56%
-  );
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in oklab, var(--primary) 38%, var(--border));
-  box-shadow: 0 18px 36px -26px color-mix(in oklab, var(--primary) 80%, transparent);
-}
-
-/* Downloads: while a job runs the bar carries a moving highlight. */
-.progress-live > * {
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--primary) 70%, transparent),
-    var(--primary),
-    color-mix(in oklab, var(--primary) 70%, transparent)
-  );
-  background-size: 200% 100%;
-  animation: lt-shimmer 2.4s linear infinite;
-}
-
-::selection {
-  background: color-mix(in oklab, var(--primary) 38%, transparent);
-  color: var(--foreground);
-}
-
-/* --------------------------------------------------------------- gates -- */
-
-/* Cosmetic switches set on <html> by the shell. */
-[data-glass="off"] [class*="backdrop-blur"] {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-[data-motion="off"] *,
-[data-motion="off"] *::before,
-[data-motion="off"] *::after {
-  animation-duration: 0.001ms !important;
-  animation-delay: 0s !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.001ms !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aurora,
-  .page-enter,
-  .stagger > *,
-  .toast-in {
-    animation: none !important;
-  }
-
-  /* The boot choreography is decorative: with reduced motion the plate and
-     copy render in their final state and only the data gate is timed. */
-  .hc-grid,
-  .hc-frame,
-  .hc-glow,
-  .hc-plate,
-  .hc-halo,
-  .hc-logo,
-  .hc-scan,
-  .hc-sheen,
-  .hc-copy,
-  .hc-progress span,
-  .hc-status-dot,
-  .app-shell {
-    animation: none !important;
-  }
-
-  .progress-live > * {
-    animation: none !important;
   }
 }
