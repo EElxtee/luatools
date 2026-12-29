@@ -126,13 +126,15 @@ pub fn fixes(appid: u32) -> Result<Fixes, String> {
 }
 
 /// Fix ids come from the page JSON and end up in URLs and record filenames;
-/// anything outside the UUID alphabet is rejected before it leaves the command.
+/// anything outside the allowed alphabet is rejected before it leaves the
+/// command. Online fixes carry an `online-fix:<uuid>` id, so `:` is allowed;
+/// `safe_fix_key` sanitizes it before it reaches the filesystem.
 pub fn valid_fix_id(fix_id: &str) -> bool {
     !fix_id.is_empty()
         && fix_id.len() <= 80
         && fix_id
             .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b':')
 }
 
 /// Resolves a download link through the authenticated route, then fetches the
@@ -672,7 +674,13 @@ mod tests {
         assert_eq!(safe_fix_key(id), id);
         assert_eq!(safe_fix_key("a/b:c*d"), "a_b_c_d");
         assert!(valid_fix_id(id));
+        assert!(valid_fix_id("online-fix:27a1714b-1aa6-4db2-90a0-50a99f0eb396"));
+        assert_eq!(
+            safe_fix_key("online-fix:27a1714b-1aa6-4db2-90a0-50a99f0eb396"),
+            "online-fix_27a1714b-1aa6-4db2-90a0-50a99f0eb396"
+        );
         assert!(!valid_fix_id("../x"));
+        assert!(!valid_fix_id("online-fix:../x"));
         assert!(!valid_fix_id(""));
     }
 
