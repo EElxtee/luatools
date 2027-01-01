@@ -107,6 +107,9 @@ pub struct Settings {
     /// Reboot Steam at the end of an import so it re-reads the depot sizes.
     #[serde(default = "default_true")]
     pub auto_restart: bool,
+    /// Broadcast the current LuaTools page through Discord Rich Presence.
+    #[serde(default = "default_true")]
+    pub discord_rpc: bool,
     /// Accent colour the webview applies to `--primary`.
     #[serde(default = "default_accent")]
     pub accent: String,
@@ -266,6 +269,7 @@ impl Default for Settings {
             apis_url: "http://167.235.229.108/check_apis?appid={appid}".to_string(),
             close_to_tray: false,
             auto_restart: true,
+            discord_rpc: true,
             accent: default_accent(),
             animations: true,
             glass: true,

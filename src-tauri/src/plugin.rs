@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-pub const BUNDLE_VERSION: &str = "2.4";
+pub const BUNDLE_VERSION: &str = "2.5";
 
 pub const PLUGIN_JSON: &str = include_str!("../assets/plugin/plugin.json");
 pub const BACKEND_LUA: &str = include_str!("../assets/plugin/backend/main.lua");

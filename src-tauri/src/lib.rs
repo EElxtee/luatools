@@ -9,6 +9,7 @@
 mod api;
 mod cef;
 mod denuvo;
+mod discord;
 mod engine;
 mod luatools;
 mod manifest;
@@ -128,6 +129,7 @@ struct SettingsDto {
     apis_url: String,
     close_to_tray: bool,
     auto_restart: bool,
+    discord_rpc: bool,
     accent: String,
     animations: bool,
     glass: bool,
@@ -199,6 +201,8 @@ struct SettingsPatch {
     apis_url: String,
     close_to_tray: bool,
     auto_restart: bool,
+    #[serde(default = "default_true")]
+    discord_rpc: bool,
     accent: String,
     animations: bool,
     glass: bool,
@@ -207,6 +211,10 @@ struct SettingsPatch {
     lang_chosen: bool,
     #[serde(default)]
     luatools_cookie: String,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 // ------------------------------------------------------------------- state --
@@ -677,6 +685,7 @@ fn build_snapshot(state: &AppState) -> Snapshot {
                 apis_url: String::new(),
                 close_to_tray: false,
                 auto_restart: true,
+                discord_rpc: true,
                 accent: "#8b7cff".into(),
                 animations: true,
                 glass: true,
@@ -929,6 +938,7 @@ fn build_snapshot(state: &AppState) -> Snapshot {
             apis_url: inner.settings.apis_url.clone(),
             close_to_tray: inner.settings.close_to_tray,
             auto_restart: inner.settings.auto_restart,
+            discord_rpc: inner.settings.discord_rpc,
             accent: inner.settings.accent.clone(),
             animations: inner.settings.animations,
             glass: inner.settings.glass,
@@ -1094,6 +1104,11 @@ fn open_data_dir(state: State<AppState>) -> Res {
     reveal(&dir);
     let _ = state;
     Ok(String::new())
+}
+
+#[tauri::command]
+fn discord_activity(page: String) {
+    discord::set_activity(&page);
 }
 
 #[tauri::command]
@@ -1775,6 +1790,8 @@ fn apply_settings(state: State<AppState>, patch: SettingsPatch) -> Res {
     settings.apis_url = patch.apis_url;
     settings.close_to_tray = patch.close_to_tray;
     settings.auto_restart = patch.auto_restart;
+    settings.discord_rpc = patch.discord_rpc;
+    discord::set_enabled(settings.discord_rpc);
     let accent = patch.accent.trim().to_ascii_lowercase();
     let accent_bytes = accent.as_bytes();
     if accent_bytes.len() == 7
@@ -2026,6 +2043,7 @@ pub fn run() {
     let root = steam::steam_root();
     let core: Shared = Arc::new(Mutex::new(Core::new(settings.clone(), root.clone())));
     api::spawn(core.clone());
+    discord::spawn(settings.discord_rpc);
     let relay_core = core.clone();
 
     if let Ok(mut c) = core.lock() {
@@ -2229,6 +2247,7 @@ pub fn run() {
             open_plugin_folder,
             open_data_dir,
             inject_overlay,
+            discord_activity,
             restart_steam,
             open_app,
             open_store,

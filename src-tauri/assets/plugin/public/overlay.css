@@ -1,57 +1,43 @@
-/* Steam app page bar. Everything is sized in remless px against Steam's 16px
- * root so the client's own zoom keeps working: the whole bar scales with it. */
+/* LuaTools overlay for the Steam client. Everything is sized in px against
+ * Steam's 16px root so the client's own zoom keeps working: the whole bar
+ * scales with it. */
 .luatools-bar {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 0 12px 0;
   margin: 0;
+  padding: 0;
   position: relative;
   z-index: 4;
-  font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
+  font-family: "Motiva Sans", "Segoe UI", Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  vertical-align: middle;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-/* The pill that holds the buttons: one glass slab, the buttons are its
-   segments. Reads as a single control instead of two floating rectangles. */
+/* One slab, buttons are its segments: reads as a single Steam-native control. */
 .luatools-group {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   padding: 3px;
-  border-radius: 999px;
-  background: rgba(14, 18, 24, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  background: rgba(17, 24, 32, 0.88);
+  border: 1px solid rgba(103, 193, 245, 0.22);
   box-shadow:
-    0 12px 28px -16px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(14px) saturate(1.15);
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    0 3px 12px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
-.luatools-bar--floating {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  top: auto;
-  left: auto;
-  padding: 0;
-  z-index: 900;
-}
-
-/* Sits on the same line as the app title, right after the name. */
-.luatools-bar--inline {
-  display: inline-flex;
-  flex: 0 0 auto;
-  vertical-align: middle;
-  padding: 0;
-  margin: 0 0 0 14px;
-  transform: translateY(-1px);
-}
-
-/* One row, always: the name shrinks with an ellipsis, the bar keeps its width.
-   Without this a long name wraps and drops the bar onto a second line. */
+/* Store app title line: the name shrinks with an ellipsis, the bar keeps its
+ * width. Without this a long name wraps and drops the bar onto a second line. */
 .luatools-title-row {
   display: flex !important;
+  flex-wrap: nowrap;
   align-items: center;
   width: 100%;
   max-width: 100%;
@@ -66,43 +52,49 @@
   white-space: nowrap;
 }
 
+.luatools-title-row .luatools-bar {
+  flex: 0 0 auto;
+  margin-left: 14px;
+}
+
 .luatools-btn {
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 13px;
+  height: 26px;
+  margin: 0;
+  padding: 0 11px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
-  color: #ccd7e2;
+  color: #b8c5d1;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.1px;
   line-height: 1;
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background 140ms ease,
-    color 140ms ease,
-    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    background 120ms ease,
+    color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .luatools-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: rgba(103, 193, 245, 0.12);
+  color: #e8f4ff;
 }
 
 .luatools-btn:active {
-  transform: scale(0.97);
+  background: rgba(103, 193, 245, 0.18);
 }
 
 .luatools-btn:focus-visible {
-  outline: 2px solid rgba(108, 184, 236, 0.85);
-  outline-offset: 2px;
+  outline: 2px solid rgba(103, 193, 245, 0.85);
+  outline-offset: 1px;
 }
 
 .luatools-ico {
@@ -126,7 +118,7 @@
 }
 
 /* The check icon only exists for the "already added" state. Class selectors on
-   the svg itself, so they outrank the generic .luatools-ico svg rule. */
+ * the svg itself, so they outrank the generic .luatools-ico svg rule. */
 .luatools-ico svg.luatools-ico-check,
 .luatools-btn.is-done .luatools-ico svg.luatools-ico-plus {
   display: none;
@@ -136,27 +128,57 @@
   display: block;
 }
 
+.luatools-btn--icon {
+  width: 26px;
+  padding: 0;
+}
+
+.luatools-btn--restart {
+  color: #8fa3b5;
+}
+
 .luatools-btn--add {
-  color: #bfe3ff;
+  color: #bfe6ff;
   background: linear-gradient(
     180deg,
-    rgba(102, 192, 244, 0.18) 0%,
-    rgba(102, 192, 244, 0.09) 100%
+    rgba(103, 193, 245, 0.24) 0%,
+    rgba(103, 193, 245, 0.10) 100%
   );
+  box-shadow: inset 0 0 0 1px rgba(103, 193, 245, 0.22);
 }
 
 .luatools-btn--add:hover {
   background: linear-gradient(
     180deg,
-    rgba(102, 192, 244, 0.3) 0%,
-    rgba(102, 192, 244, 0.16) 100%
+    rgba(103, 193, 245, 0.36) 0%,
+    rgba(103, 193, 245, 0.16) 100%
   );
   color: #ffffff;
 }
 
+.luatools-btn.is-done {
+  color: #a9e9c0;
+  background: linear-gradient(
+    180deg,
+    rgba(94, 191, 128, 0.24) 0%,
+    rgba(94, 191, 128, 0.10) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(111, 208, 143, 0.30);
+  cursor: default;
+}
+
+.luatools-btn.is-done:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(94, 191, 128, 0.24) 0%,
+    rgba(94, 191, 128, 0.10) 100%
+  );
+  color: #a9e9c0;
+}
+
 .luatools-btn.is-busy {
   cursor: progress;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .luatools-btn.is-busy .luatools-ico {
@@ -168,20 +190,10 @@
   display: inline-block;
   width: 11px;
   height: 11px;
-  border: 2px solid rgba(195, 227, 251, 0.3);
-  border-top-color: #cfe8fb;
+  border: 2px solid rgba(191, 230, 255, 0.28);
+  border-top-color: #cfeaff;
   border-radius: 50%;
   animation: luatools-spin 700ms linear infinite;
-}
-
-.luatools-btn.is-done {
-  color: #9ff0c6;
-  background: rgba(56, 178, 126, 0.16);
-}
-
-.luatools-btn.is-done:hover {
-  background: rgba(56, 178, 126, 0.26);
-  color: #c9ffe4;
 }
 
 @keyframes luatools-spin {
@@ -190,52 +202,45 @@
   }
 }
 
-.luatools-btn--icon {
-  width: 28px;
-  padding: 0;
-}
-
 .luatools-btn.is-hidden {
   display: none;
 }
 
 .luatools-btn--remove {
-  color: #93a1af;
+  color: #8fa3b5;
 }
 
 .luatools-btn--remove:hover {
-  background: rgba(255, 90, 95, 0.16);
-  color: #ffb3b7;
+  background: rgba(235, 87, 95, 0.16);
+  color: #ffb3b8;
 }
 
 /* Armed state of the delete: the second press is the one that acts. */
 .luatools-btn--remove.is-armed,
 .luatools-btn--remove.is-armed:hover {
-  background: rgba(255, 90, 95, 0.24);
-  color: #ffd4d7;
+  background: rgba(235, 87, 95, 0.25);
+  color: #ffd6d9;
 }
 
 /* Feedback rides beside the pill as its own chip: the button never changes
-   width while a job is running, so the title doesn't shift under it. */
+ * width while a job is running, so the title does not shift under it. */
 .luatools-state {
   font-size: 11.5px;
   line-height: 1;
-  color: #c6d3e0;
-  max-width: 26rem;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  color: #b9c7d4;
+  max-width: 24rem;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: rgba(14, 19, 26, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 0;
   transform: translateX(-4px);
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity 140ms ease,
+    transform 140ms ease;
   pointer-events: none;
 }
 
@@ -251,24 +256,75 @@
 }
 
 .luatools-state.is-ok {
-  color: #8fe0b5;
+  color: #9be3b6;
 }
 
 .luatools-state.is-bad {
   color: #ff9aa1;
 }
 
-/* New library playbar: bar and size stat sit in the visible status row. */
-.luatools-bar--stats {
-  align-self: center;
-  margin: 0 0 0 8px;
-  transform: none;
+/* Fallback for a store page without the known title node: corner pill. */
+.luatools-bar--floating {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 900;
 }
 
-.luatools-bar--stats .luatools-btn {
-  height: 26px;
-  font-size: 12px;
-  padding: 0 11px;
+/* Library app page: sits on the playbar row, right before Steam's own action
+ * icons, and never touches the header or its title. */
+.luatools-bar--library {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+}
+
+.luatools-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: #a9e6bf;
+  background: rgba(94, 191, 128, 0.12);
+  border: 1px solid rgba(111, 208, 143, 0.26);
+  white-space: nowrap;
+}
+
+.luatools-badge .luatools-ico,
+.luatools-badge .luatools-ico svg {
+  width: 13px;
+  height: 13px;
+}
+
+.luatools-ico--mark svg,
+.luatools-mark {
+  stroke: none;
+  fill: currentColor;
+}
+
+/* Library sidebar rows: a compact tag on lua-added games. It is a flex item
+ * after Steam's name span, so long names keep their ellipsis. */
+.luatools-rowtag {
+  flex: 0 0 auto;
+  margin-left: auto;
+  margin-right: 1px;
+  padding: 2px 4px 2px 5px;
+  border-radius: 3px;
+  font-family: "Motiva Sans", "Segoe UI", Arial, Helvetica, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1;
+  color: #9fd8fb;
+  background: rgba(103, 193, 245, 0.14);
+  border: 1px solid rgba(103, 193, 245, 0.24);
+  text-transform: uppercase;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

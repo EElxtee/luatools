@@ -1,21 +1,22 @@
 /* LuaTools overlay for the Steam client.
- * Warning: this file is injected into Steam's own webkit context; keep it
- * defensive, every selector optional, and never throw on a page journay.
+ * Injected into every Steam CEF page; keep it defensive, every selector
+ * optional, and never throw on a page journey.
  */
 (function () {
-  if (window.__luatoolsOverlay) return;
-  window.__luatoolsOverlay = true;
+  var VERSION = "2.5";
+  if (window.__luatoolsOverlay && window.__luatoolsOverlay.version === VERSION) return;
+  window.__luatoolsOverlay = { version: VERSION };
 
-  const API = "http://127.0.0.1:6767";
-  const BAR_ID = "luatools-bar";
-  const T = {
+  var API = "http://127.0.0.1:6767";
+  var BAR_ID = "luatools-bar";
+  var T = {
     it: {
       restart: "Riavvia Steam",
       add: "Aggiungi tramite LuaTools",
       adding: "Aggiungo…",
-      done: "Aggiunto",
+      added: "Aggiunto via LUA",
       fail: "Non riuscito",
-      has: "Già aggiunto",
+      offline: "LuaTools non raggiungibile",
       removal: "Rimuovi da LuaTools",
       removing: "Rimuovo…",
       removed: "Rimosso dalla libreria",
@@ -26,9 +27,9 @@
       restart: "Restart Steam",
       add: "Add via LuaTools",
       adding: "Adding…",
-      done: "Added",
+      added: "Added via LUA",
       fail: "Failed",
-      has: "Already added",
+      offline: "LuaTools unreachable",
       removal: "Remove from LuaTools",
       removing: "Removing…",
       removed: "Removed from the library",
@@ -36,20 +37,19 @@
       restarting: "Restarting Steam…",
     },
   };
-  const lang =
+  var lang =
     (navigator.language || "en").toLowerCase().indexOf("it") === 0 ? "it" : "en";
-  const L = T[lang];
+  var L = T[lang];
 
   // ---------------------------------------------------------------- bridge --
-  // Millennium exposes the server-side relay; the direct loopback fetch is the
-  // fallback for the loader that injects without Millennium. Both return a
-  // JSON string or an object.
+  // Millennium exposes a server-side relay; a direct loopback fetch is the
+  // path for the loader that injects without Millennium. Both return JSON.
   //
   // Store and community pages ship a CSP whose connect-src blocks 127.0.0.1,
   // so those pages hand the call to the app on a DOM attribute and read the
   // answer from another one. The app routes it exactly like the HTTP server.
-  const RELAY = /(^|\.)(steampowered|steamcommunity)\.com$/i.test(location.hostname);
-  const ROUTES = {
+  var RELAY = /(^|\.)(steampowered|steamcommunity)\.com$/i.test(location.hostname);
+  var ROUTES = {
     HasLuaToolsForApp: ["GET", "/has/"],
     StartLuaToolsAdd: ["POST", "/add/"],
     GetLuaToolsAddStatus: ["GET", "/add-status/"],
@@ -61,18 +61,18 @@
     AppSize: ["GET", "/size/"],
   };
 
-  let relaySeq = 0;
-  const relayPending = new Map();
+  var relaySeq = 0;
+  var relayPending = new Map();
   // Counters the desk can read from the page when something upstream stalls.
-  const relayStats = (window.__luatoolsRelay = { sent: 0, answered: 0, timedOut: 0 });
+  var relayStats = (window.__luatoolsRelay = { sent: 0, answered: 0, timedOut: 0 });
 
   function relay(method, path) {
-    return new Promise((resolve) => {
-      const id = (++relaySeq).toString(36) + "-" + Date.now().toString(36);
+    return new Promise(function (resolve) {
+      var id = (++relaySeq).toString(36) + "-" + Date.now().toString(36);
       relayPending.set(id, resolve);
       relayStats.sent++;
-      const root = document.documentElement;
-      let queue = [];
+      var root = document.documentElement;
+      var queue = [];
       try {
         queue = JSON.parse(root.dataset.luatoolsIn || "[]");
       } catch (e) {
@@ -80,7 +80,7 @@
       }
       queue.push({ id: id, method: method, path: path });
       root.dataset.luatoolsIn = JSON.stringify(queue);
-      setTimeout(() => {
+      setTimeout(function () {
         if (relayPending.delete(id)) {
           relayStats.timedOut++;
           resolve(null);
@@ -90,18 +90,18 @@
   }
 
   function drainRelay() {
-    const root = document.documentElement;
-    const raw = root.dataset.luatoolsOut;
+    var root = document.documentElement;
+    var raw = root.dataset.luatoolsOut;
     if (!raw) return;
     root.dataset.luatoolsOut = "";
-    let list = [];
+    var list = [];
     try {
       list = JSON.parse(raw);
     } catch (e) {
       return;
     }
-    list.forEach((item) => {
-      const done = relayPending.get(item.id);
+    list.forEach(function (item) {
+      var done = relayPending.get(item.id);
       if (done) {
         relayPending.delete(item.id);
         relayStats.answered++;
@@ -110,20 +110,24 @@
     });
   }
 
-  // Polled, not observed: Steam's store page replaces large parts of the DOM while
-  // it hydrates, and a MutationObserver on the root can stop delivering.
+  // Polled, not observed: Steam's store page replaces large parts of the DOM
+  // while it hydrates, and a MutationObserver on the root can stop delivering.
   setInterval(drainRelay, 150);
 
   function rpc(method, args) {
-    const payload = args || [];
-    const route = ROUTES[method];
+    var payload = args || [];
+    var route = ROUTES[method];
     if (!route) return Promise.resolve(null);
-    const path = route[1] + (route[1].endsWith("/") ? payload[0] : "");
+    var path = route[1] + (route[1].endsWith("/") ? payload[0] : "");
     if (RELAY) return relay(route[0], path);
     return fetch(API + path, { method: route[0] })
-      .then((r) => r.text())
+      .then(function (r) {
+        return r.text();
+      })
       .then(parse)
-      .catch(() => null);
+      .catch(function () {
+        return null;
+      });
   }
 
   function parse(value) {
@@ -139,22 +143,22 @@
   // ------------------------------------------------------------- app sizes --
   // Steam's new library asks SteamClient.Apps for app details, and for a
   // Lua-added app the engine reports lDiskSpaceRequiredBytes 0. Steam's own
-  // "Spazio richiesto" stat (pe() in sp.js) then renders nothing. Fill the
-  // field on the details object before the store keeps it, so the native stat
-  // appears and every other reader of the details gets the real size.
+  // "Spazio richiesto" stat then renders nothing. Fill the field on the
+  // details object before the store keeps it, so the native stat appears and
+  // every other reader of the details gets the real size.
   function installSizeHook() {
-    const apps = window.SteamClient && window.SteamClient.Apps;
+    var apps = window.SteamClient && window.SteamClient.Apps;
     if (!apps || typeof apps.RegisterForAppDetails !== "function") return;
     if (apps.RegisterForAppDetails.__luatoolsSizeHook) return;
-    const prev = apps.RegisterForAppDetails;
-    const cache = {};
-    const wrapped = function (appid, cb) {
-      const id = Number(appid) || appid;
-      let fetched = false;
-      const apply = (details) => {
+    var prev = apps.RegisterForAppDetails;
+    var cache = {};
+    var wrapped = function (appid, cb) {
+      var id = Number(appid) || appid;
+      var fetched = false;
+      var apply = function (details) {
         if (!details || details.bHasAnyLocalContent) return;
         if (details.lDiskSpaceRequiredBytes > 0) return;
-        const size = cache[id] || 0;
+        var size = cache[id] || 0;
         if (size > 0) {
           try {
             details.lDiskSpaceRequiredBytes = size;
@@ -163,9 +167,9 @@
           }
         }
       };
-      const listener = function (details) {
+      var listener = function (details) {
         apply(details);
-        const result = cb(details);
+        var result = cb(details);
         // Details already carry a real size (store/native app) or the app is
         // installed: never touch those.
         if (
@@ -175,8 +179,8 @@
           !fetched
         ) {
           fetched = true;
-          rpc("AppSize", [id]).then((res) => {
-            const size =
+          rpc("AppSize", [id]).then(function (res) {
+            var size =
               res && String(res.appid) === String(id) ? Number(res.size) || 0 : 0;
             cache[id] = size;
             if (
@@ -204,32 +208,31 @@
   }
   installSizeHook();
 
-  // ----------------------------------------------------------------- appid --
-  // Steam's new library keeps the selected app on a hidden tracking target, so
-  // the app reads it there and the page polls it; the old probes stay as fallback.
-  let remoteAppid = null;
+  // ---------------------------------------------------------------- appids --
+  var remoteAppid = null;
 
-  // The visible playbar's React tree carries the real selected appid; the
-  // hidden tracking target Steam keeps can lag a navigation behind.
-  function visibleAppid() {
-    const box = statsBox();
-    if (!box) return null;
-    let fiber = null;
-    for (const key of Object.keys(box)) {
+  function fiberAppid(node) {
+    if (!node) return null;
+    var fiber = null;
+    for (var i = 0; i < Object.keys(node).length; i++) {
+      var key = Object.keys(node)[i];
       if (key.indexOf("__reactFiber") === 0) {
-        fiber = box[key];
+        fiber = node[key];
         break;
       }
     }
-    let cur = fiber;
-    for (let depth = 0; depth < 6 && cur; depth++) {
+    var cur = fiber;
+    for (var depth = 0; depth < 14 && cur; depth++) {
       try {
-        const props = cur.memoizedProps;
-        if (props && props.details && props.details.unAppID) {
-          return String(props.details.unAppID);
-        }
-        if (props && props.overview && props.overview.appid) {
-          return String(props.overview.appid);
+        var props = cur.memoizedProps;
+        if (props) {
+          if (props.appid && /^\d+$/.test(String(props.appid))) return String(props.appid);
+          if (props.details && props.details.unAppID && /^\d+$/.test(String(props.details.unAppID))) {
+            return String(props.details.unAppID);
+          }
+          if (props.overview && props.overview.appid && /^\d+$/.test(String(props.overview.appid))) {
+            return String(props.overview.appid);
+          }
         }
       } catch (e) {
         /* fiber not readable */
@@ -239,72 +242,75 @@
     return null;
   }
 
-  function currentAppid() {
-    const local = visibleAppid();
-    if (local) return local;
-    if (remoteAppid) return remoteAppid;
-    const probes = [
-      () => window.SteamUIStore && window.SteamUIStore.GetState && window.SteamUIStore.GetState().AppID,
-      () => window.App && window.App.GetAppID && window.App.GetAppID(),
-      () => (window.__appid ? window.__appid : null),
-    ];
-    for (const probe of probes) {
-      try {
-        const value = probe();
-        if (value && String(value) !== "0") return String(value);
-      } catch (e) {
-        /* probe not available on this page */
-      }
-    }
-    const href = window.location.href;
-    let match = href.match(/\/app\/(\d+)/);
-    if (match) return match[1];
-    const node = document.querySelector("[data-appid]");
-    if (node) {
-      const value = node.getAttribute("data-appid");
-      if (value && /^\d+$/.test(value)) return value;
-    }
-    const link = document.querySelector(
-      'a[href*="store.steampowered.com/app/"], a[href*="steamcommunity.com/app/"]'
-    );
-    if (link) {
-      match = link.getAttribute("href").match(/app\/(\d+)/);
-      if (match) return match[1];
-    }
-    return null;
+  // Only the store's /app/<id> page gets the add bar.
+  function storeAppid() {
+    if (!/(^|\.)steampowered\.com$/i.test(location.hostname)) return null;
+    var match = String(location.pathname || "/").match(/^\/app\/(\d+)(?:\/|$)/);
+    return match ? match[1] : null;
   }
 
-  function anchor() {
-    return (
-      document.querySelector("#appHub") ||
-      document.querySelector("#game_page_background") ||
-      document.querySelector(".apphub_HomeHeaderContent") ||
-      document.querySelector("#application_root") ||
-      document.body
-    );
+  function isShell() {
+    return /(^|\.)steamloopback\.host$/i.test(location.hostname);
+  }
+
+  // -------------------------------------------------------------- has cache --
+  var hasCache = new Map();
+  var hasPending = new Set();
+
+  function cachedHas(appid) {
+    var entry = hasCache.get(String(appid));
+    return entry ? entry.value : null;
+  }
+
+  function rememberHas(appid, value) {
+    var id = String(appid);
+    hasCache.set(id, { value: value, at: Date.now() });
+  }
+
+  function requestHas(appid, ttl) {
+    var id = String(appid);
+    if (!id || hasPending.has(id)) return;
+    var entry = hasCache.get(id);
+    var now = Date.now();
+    if (entry && now - entry.at < (ttl || 15000)) return;
+    hasPending.add(id);
+    rpc("HasLuaToolsForApp", [id]).then(function (res) {
+      hasPending.delete(id);
+      var value = !!(res && (res.has || res.exists));
+      var prev = hasCache.get(id);
+      hasCache.set(id, { value: value, at: Date.now() });
+      if (!prev || prev.value !== value) schedule();
+    });
+  }
+
+  function invalidateHas(appid, value) {
+    rememberHas(appid, value);
+    schedule();
   }
 
   // ---------------------------------------------------------------- markup --
-  const ICONS = {
+  var ICONS = {
     restart:
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.7-6"/><path d="M20 4v5h-5"/></svg>',
-    add: '<svg class="luatools-ico-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
+    add:
+      '<svg class="luatools-ico-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
       '<svg class="luatools-ico-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
     remove:
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
   };
+  var BRAND_ICON =
+    '<svg class="luatools-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5A8.2 8.2 0 1 0 19.5 15 6.6 6.6 0 0 1 15.5 4.5Z"/></svg>';
 
-  function build(appid) {
-    const bar = document.createElement("div");
+  function buildBar(appid) {
+    var bar = document.createElement("div");
     bar.id = BAR_ID;
     bar.className = "luatools-bar";
     bar.setAttribute("role", "toolbar");
     bar.setAttribute("aria-label", "LuaTools");
     bar.dataset.appid = appid;
 
-    // One pill, two segments: the pair reads as a single control and the
-    // title row only has to make room for one slab.
-    const group = document.createElement("div");
+    // One group: the controls read as a single Steam-native slab.
+    var group = document.createElement("div");
     group.className = "luatools-group";
     bar.appendChild(group);
 
@@ -312,53 +318,68 @@
       button(
         L.restart,
         "restart",
-        (el) => {
+        function (el) {
           setStatus(el, L.restarting, "busy");
-          rpc("RestartSteam").then(() => {
-            setStatus(el, L.done, "ok");
+          rpc("RestartSteam").then(function () {
+            setStatus(el, L.restarting, "busy");
             setTimeout(clearStatus, 4000, el);
           });
         },
-        // Icon only next to the title: the add label is the one that has to
-        // read, and Steam's own header leaves no room for a second full word.
         true
       )
     );
 
-    const add = button(L.add, "add", (el) => startAdd(el, appid));
+    var add = button(L.add, "add", function (el) {
+      startAdd(el, appid);
+    });
     group.appendChild(add);
 
     // Only games that came from a lua get the trash: removing an owned game
     // would delete its appmanifest, which is not something a click should do.
-    const remove = button(L.removal, "remove", (el) => startRemove(el, appid, add), true);
+    var remove = button(
+      L.removal,
+      "remove",
+      function (el) {
+        startRemove(el, appid, bar);
+      },
+      true
+    );
     remove.classList.add("is-hidden");
     group.appendChild(remove);
 
-    const state = document.createElement("div");
+    var state = document.createElement("div");
     state.className = "luatools-state";
     bar.appendChild(state);
 
-    rpc("HasLuaToolsForApp", [appid]).then((res) => {
-      if (res && (res.has || res.exists)) {
-        add.classList.add("is-done");
-        add.dataset.label = L.done;
-        setLabel(add, L.done);
-        remove.classList.remove("is-hidden");
-      }
-    });
-
+    applyHas(bar, appid, cachedHas(appid));
     return bar;
+  }
+
+  function applyHas(bar, appid, has) {
+    if (!bar) return;
+    var added = has === true;
+    var add = bar.querySelector(".luatools-btn--add");
+    var remove = bar.querySelector(".luatools-btn--remove");
+    if (add) {
+      add.classList.toggle("is-done", added);
+      add.dataset.label = added ? L.added : L.add;
+      if (!add.classList.contains("is-busy")) setLabel(add, added ? L.added : L.add);
+    }
+    if (remove) remove.classList.toggle("is-hidden", !added);
   }
 
   /** Text lives in its own span so the icon survives every label change. */
   function setLabel(el, text) {
-    const label = el.querySelector(".luatools-lbl");
-    if (label) label.textContent = text;
-    else el.textContent = text;
+    var label = el.querySelector(".luatools-lbl");
+    if (label) {
+      if (label.textContent !== text) label.textContent = text;
+    } else if (el.textContent !== text) {
+      el.textContent = text;
+    }
   }
 
   function button(label, kind, handler, iconOnly) {
-    const el = document.createElement("button");
+    var el = document.createElement("button");
     el.type = "button";
     el.className = "luatools-btn luatools-btn--" + kind;
     el.dataset.label = label;
@@ -368,18 +389,18 @@
       el.setAttribute("aria-label", label);
     }
     if (ICONS[kind]) {
-      const ico = document.createElement("span");
+      var ico = document.createElement("span");
       ico.className = "luatools-ico";
       ico.innerHTML = ICONS[kind];
       el.appendChild(ico);
     }
     if (!iconOnly) {
-      const text = document.createElement("span");
+      var text = document.createElement("span");
       text.className = "luatools-lbl";
       text.textContent = label;
       el.appendChild(text);
     }
-    el.addEventListener("click", (event) => {
+    el.addEventListener("click", function (event) {
       event.stopPropagation();
       handler(el);
     });
@@ -387,30 +408,33 @@
   }
 
   function setStatus(el, text, tone) {
-    const bar = el.closest(".luatools-bar");
+    var bar = el && el.closest ? el.closest(".luatools-bar") : null;
     if (!bar) return;
-    const state = bar.querySelector(".luatools-state");
+    var state = bar.querySelector(".luatools-state");
     if (!state) return;
-    state.textContent = text || "";
+    if (state.textContent !== (text || "")) state.textContent = text || "";
     state.className = "luatools-state" + (tone ? " is-" + tone : "");
   }
 
   function clearStatus(el) {
-    const bar = el && el.closest ? el.closest(".luatools-bar") : null;
-    const state = bar && bar.querySelector(".luatools-state");
-    if (state) state.textContent = "";
+    var bar = el && el.closest ? el.closest(".luatools-bar") : null;
+    var state = bar && bar.querySelector(".luatools-state");
+    if (state && state.textContent) {
+      state.textContent = "";
+      state.className = "luatools-state";
+    }
   }
 
   // ----------------------------------------------------------------- remove --
   // Two presses: the trash lives on a lua-added game and takes its appmanifest
   // with it, so one stray click should not cost a whole re-import.
-  function startRemove(el, appid, add) {
+  function startRemove(el, appid, bar) {
     if (el.classList.contains("is-busy")) return;
     if (el.dataset.armed !== "1") {
       el.dataset.armed = "1";
       el.classList.add("is-armed");
       setStatus(el, L.sure, "bad");
-      setTimeout(() => {
+      setTimeout(function () {
         if (el.dataset.armed === "1") {
           delete el.dataset.armed;
           el.classList.remove("is-armed");
@@ -423,12 +447,11 @@
     el.classList.remove("is-armed");
     el.classList.add("is-busy");
     setStatus(el, L.removing, "busy");
-    rpc("DeleteLuaToolsForApp", [appid]).then((res) => {
+    rpc("DeleteLuaToolsForApp", [appid]).then(function (res) {
       el.classList.remove("is-busy");
       if (res && res.success) {
-        el.classList.add("is-hidden");
-        add.classList.remove("is-done");
-        setLabel(add, L.add);
+        invalidateHas(appid, false);
+        applyHas(bar, appid, false);
         setStatus(el, L.removed, "ok");
         setTimeout(clearStatus, 6000, el);
       } else {
@@ -438,32 +461,23 @@
   }
 
   // ------------------------------------------------------------------- add --
-  let polling = null;
+  var polling = null;
 
   function startAdd(el, appid) {
     if (el.classList.contains("is-busy")) return;
-    if (el.classList.contains("is-done")) {
-      // Second press takes it back out.
-      rpc("DeleteLuaToolsForApp", [appid]).then((res) => {
-        if (res && res.success) {
-          el.classList.remove("is-done");
-          setLabel(el, L.add);
-          setStatus(el, L.removal, "ok");
-        }
-      });
-      return;
-    }
+    // Once added, the green badge is status; the trash is the way back out.
+    if (el.classList.contains("is-done")) return;
     el.classList.add("is-busy");
     setLabel(el, L.adding);
     setStatus(el, L.adding, "busy");
     rpc("StartLuaToolsAdd", [appid]);
 
     if (polling) clearInterval(polling);
-    let ticks = 0;
-    let misses = 0;
-    polling = setInterval(() => {
+    var ticks = 0;
+    var misses = 0;
+    polling = setInterval(function () {
       ticks += 1;
-      rpc("GetLuaToolsAddStatus", [appid]).then((res) => {
+      rpc("GetLuaToolsAddStatus", [appid]).then(function (res) {
         if (!res) {
           // App closed or unreachable: fail after ~3s instead of spinning.
           misses += 1;
@@ -472,7 +486,7 @@
             polling = null;
             el.classList.remove("is-busy");
             setLabel(el, L.add);
-            setStatus(el, "LuaTools non raggiungibile", "bad");
+            setStatus(el, L.offline, "bad");
           }
           return;
         }
@@ -482,8 +496,11 @@
           polling = null;
           el.classList.remove("is-busy");
           el.classList.add("is-done");
-          setLabel(el, L.done);
-          setStatus(el, res.message || L.done, "ok");
+          setLabel(el, L.added);
+          invalidateHas(appid, true);
+          var bar = el.closest(".luatools-bar");
+          if (bar) applyHas(bar, appid, true);
+          setStatus(el, res.message || L.added, "ok");
           setTimeout(clearStatus, 6000, el);
         } else if (res.state === "failed" || res.state === "cancelled") {
           clearInterval(polling);
@@ -505,20 +522,21 @@
     }, 700);
   }
 
-  // ------------------------------------------------------------- community --
-  // Steam's own "Hub della Comunità" button stays untouched: this overlay only
-  // draws on the store app page.
+  // ------------------------------------------------------------------ store --
+  function anchor() {
+    return (
+      document.querySelector("#appHub") ||
+      document.querySelector("#game_page_background") ||
+      document.querySelector(".apphub_HomeHeaderContent") ||
+      document.querySelector("#application_root") ||
+      document.body
+    );
+  }
 
-  // ----------------------------------------------------------------- mount --
-  let last = "";
-
-  // Steam's new library renders the in-page playbar twice: a hidden copy kept
-  // for measurements (opacity 0, z-index -100) and the real one. Only the
-  // second one is on screen, so every mount decision filters by real visibility.
   function isVisible(el) {
-    let cur = el;
+    var cur = el;
     while (cur && cur !== document.documentElement) {
-      const cs = getComputedStyle(cur);
+      var cs = getComputedStyle(cur);
       if (
         cs.display === "none" ||
         cs.visibility === "hidden" ||
@@ -528,188 +546,315 @@
       }
       cur = cur.parentElement;
     }
+    var rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  }
+
+  function titleNode() {
+    var known = document.querySelector(
+      "#appHubAppName, .apphub_AppName, #appHub .apphub_AppName"
+    );
+    if (known && isVisible(known)) return known;
+    return null;
+  }
+
+  // Steam paints the app name with its own node; the bar rides on that line,
+  // right after the text, instead of pushing the page down. The text is moved
+  // into its own span so a long title ellipsizes instead of wrapping the bar
+  // onto a second line.
+  function prepareTitle(title) {
+    var span = title.querySelector(":scope > .luatools-title-text");
+    if (!span) {
+      span = document.createElement("span");
+      span.className = "luatools-title-text";
+      // Steam may re-render this node; never swallow the bar if it is already in.
+      var nodes = [].slice.call(title.childNodes);
+      nodes.forEach(function (node) {
+        if (node.id !== BAR_ID) span.appendChild(node);
+      });
+      span.title = (span.textContent || "").trim();
+      title.insertBefore(span, title.firstChild);
+    }
+    if (!title.classList.contains("luatools-title-row")) {
+      title.classList.add("luatools-title-row");
+    }
+    return span;
+  }
+
+  function syncStore() {
+    var appid = storeAppid();
+    if (!appid) return false;
+    if (document.readyState === "loading") return true;
+    var existing = document.getElementById(BAR_ID);
+    if (existing && existing.dataset.appid !== appid) existing.remove();
+    requestHas(appid, 4000);
+    var has = cachedHas(appid);
+    var title = titleNode();
+    var current = document.getElementById(BAR_ID);
+    if (current && current.dataset.appid === appid) {
+      if (title) {
+        prepareTitle(title);
+        if (!title.contains(current)) {
+          current.classList.add("luatools-bar--inline");
+          current.classList.remove("luatools-bar--floating");
+          title.appendChild(current);
+        }
+        applyHas(current, appid, has);
+        return true;
+      }
+      if (
+        current.classList.contains("luatools-bar--floating") &&
+        current.parentElement === document.body
+      ) {
+        applyHas(current, appid, has);
+        return true;
+      }
+      current.remove();
+    }
+    var bar = buildBar(appid);
+    applyHas(bar, appid, has);
+    if (title) {
+      prepareTitle(title);
+      bar.classList.add("luatools-bar--inline");
+      title.appendChild(bar);
+    } else {
+      bar.classList.add("luatools-bar--floating");
+      document.body.appendChild(bar);
+    }
     return true;
   }
 
-  function statsBox() {
-    const boxes = document.querySelectorAll("div._1mDAVT4sTzFRwJtlKCw2Ws");
-    for (const box of boxes) {
-      const rect = box.getBoundingClientRect();
+  // ---------------------------------------------------------------- library --
+  var SIZE_RE = /^\s*\d[\d.,\s]*\s*(?:B|KB|MB|GB|TB)\s*$/i;
+
+  function findSizeLeaf() {
+    var nodes = document.querySelectorAll("div, span");
+    var best = null;
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length) continue;
+      if (el.closest(".luatools-bar")) continue;
+      if (!SIZE_RE.test(el.textContent || "")) continue;
+      var rect = el.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) continue;
-      if (rect.bottom <= 0 || rect.top >= window.innerHeight) continue;
-      if (!isVisible(box)) continue;
-      return box;
-    }
-    return null;
-  }
-
-  // New library UI: mount the bar in the visible playbar's stats container,
-  // next to the native stats (Steam renders the size row there on its own).
-  function mountStats(box, appid) {
-    const existing = document.getElementById(BAR_ID);
-    if (existing && existing.dataset.appid === appid) {
-      if (existing.parentElement !== box) {
-        existing.classList.remove("luatools-bar--floating");
-        existing.classList.add("luatools-bar--inline", "luatools-bar--stats");
-        box.appendChild(existing);
-      }
-      last = appid;
-      return;
-    }
-    if (existing) existing.remove();
-    const bar = build(appid);
-    bar.classList.add("luatools-bar--inline", "luatools-bar--stats");
-    box.appendChild(bar);
-    last = appid;
-  }
-
-  // The app hub paints the name in its own node; the bar rides on that line,
-  // right after the text, instead of pushing it down from above. The name is
-  // moved into its own span so a long title ellipsizes instead of wrapping the
-  // bar onto a second line.
-  function fiberAppid(node) {
-    let fiber = null;
-    for (const key of Object.keys(node)) {
-      if (key.indexOf("__reactFiber") === 0) {
-        fiber = node[key];
-        break;
-      }
-    }
-    let cur = fiber;
-    for (let depth = 0; depth < 12 && cur; depth++) {
-      try {
-        const props = cur.memoizedProps;
-        if (props && props.overview && props.overview.appid) {
-          return String(props.overview.appid);
-        }
-      } catch (e) {
-        /* fiber not readable */
-      }
-      cur = cur.return;
-    }
-    return null;
-  }
-
-  function fiberTitleNode(appid) {
-    if (!appid) return null;
-    let best = null;
-    let bestTop = Infinity;
-    for (const span of document.querySelectorAll("span")) {
-      if (!span.textContent.trim()) continue;
-      if (span.classList.contains("luatools-title-text")) continue;
-      if (!span.classList.contains("luatools-title-row") && span.children.length) continue;
-      if (span.closest('[role="gridcell"], .luatools-bar')) continue;
-      const rect = span.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) continue;
-      if (!isVisible(span)) continue;
-      if (fiberAppid(span) !== String(appid)) continue;
-      if (rect.top < bestTop) {
-        bestTop = rect.top;
-        best = span;
-      }
+      if (rect.left < 200 || rect.top > window.innerHeight) continue;
+      if (!isVisible(el)) continue;
+      if (!best || rect.top < best.rect.top) best = { el: el, rect: rect };
     }
     return best;
   }
 
-  function titleNode(appid) {
-    const known =
-      document.querySelector("#appHubAppName") ||
-      document.querySelector(".apphub_AppName") ||
-      document.querySelector("#appHub .apphub_AppName");
-    if (known) return known;
-    if (appid) {
-      const wrapped = document.querySelector(
-        '.luatools-title-row[data-luatools-appid="' + appid + '"]'
-      );
-      if (wrapped && isVisible(wrapped)) return wrapped;
+  function playbarFromLeaf(leaf) {
+    var row = leaf.el;
+    for (var i = 0; i < 10 && row; i++) {
+      var rect = row.getBoundingClientRect();
+      var cs = getComputedStyle(row);
+      if (
+        cs.display === "flex" &&
+        rect.width > 300 &&
+        row.querySelector("[role=button]")
+      ) {
+        break;
+      }
+      row = row.parentElement;
     }
-    return fiberTitleNode(appid);
+    if (!row) return null;
+    var right = row.lastElementChild;
+    return {
+      row: row,
+      right: right && right !== row ? right : null,
+      appid: fiberAppid(leaf.el) || fiberAppid(row),
+    };
   }
 
-  function prepareTitle(title) {
-    const current = title.querySelector(":scope > .luatools-title-text");
-    if (current) return current;
-    const span = document.createElement("span");
-    span.className = "luatools-title-text";
-    // Steam may re-render this node; never swallow the bar if it is already in.
-    [...title.childNodes].forEach((node) => {
-      if (node.id !== BAR_ID) span.appendChild(node);
-    });
-    span.title = (span.textContent || "").trim();
-    title.insertBefore(span, title.firstChild);
-    title.classList.add("luatools-title-row");
-    return span;
-  }
-
-  // The client runs this bundle in every CEF page, so the page itself has to
-  // say where it is: only the store's /app/<id> page gets a bar.
-  function storeAppid() {
-    const match = String(location.href).match(/\/\/store\.steampowered\.com\/app\/(\d+)/);
-    return match ? match[1] : null;
-  }
-
-  function sync() {
-    const appid = storeAppid();
-    const existing = document.getElementById(BAR_ID);
-    if (!appid) {
-      // Only the store app page carries the bar. Anywhere else in the client
-      // (library, community, friends) it would just sit over Steam's own UI.
-      if (existing) existing.remove();
-      last = "";
-      return;
-    }
-    if (document.readyState === "loading") return;
-    if (existing && existing.dataset.appid !== appid) existing.remove();
-    const box = statsBox();
-    if (box) {
-      mountStats(box, appid);
-      return;
-    }
-    const title = titleNode(appid);
-    if (existing && existing.dataset.appid === appid) {
-      if (title && title.contains(existing)) return;
-      if (!title && existing.parentElement === document.body && existing.classList.contains("luatools-bar--floating")) return;
-      existing.remove();
-    } else if (existing) {
-      existing.remove();
-    }
-    const bar = build(appid);
-    if (title) {
-      prepareTitle(title);
-      title.dataset.luatoolsAppid = appid;
-      bar.classList.add("luatools-bar--inline");
-      title.appendChild(bar);
-    } else {
-      const host = anchor();
-      if (host === document.body) {
-        bar.classList.add("luatools-bar--floating");
-        document.body.appendChild(bar);
-      } else {
-        host.insertBefore(bar, host.firstChild);
+  // Games without a known size have no stats leaf; fall back to the visible
+  // playbar row: a short flex row with the play button and the action icons.
+  function playbarByButtons() {
+    var buttons = document.querySelectorAll("[role=button]");
+    var best = null;
+    for (var i = 0; i < buttons.length; i++) {
+      var btn = buttons[i];
+      if (btn.closest(".luatools-bar")) continue;
+      var bRect = btn.getBoundingClientRect();
+      if (bRect.width < 1 || bRect.height < 1) continue;
+      if (bRect.left < 200 || bRect.top > window.innerHeight * 0.85) continue;
+      if (!isVisible(btn)) continue;
+      var cur = btn.parentElement;
+      for (var depth = 0; depth < 7 && cur && cur !== document.body; depth++) {
+        var rect = cur.getBoundingClientRect();
+        var cs = getComputedStyle(cur);
+        if (
+          cs.display === "flex" &&
+          rect.width > 300 &&
+          rect.height >= 24 &&
+          rect.height <= 56 &&
+          cur.querySelectorAll("[role=button]").length >= 2 &&
+          cur.children.length >= 2
+        ) {
+          if (!best || rect.top < best.rect.top) best = { row: cur, rect: rect };
+          break;
+        }
+        cur = cur.parentElement;
       }
     }
-    last = appid;
+    if (!best) return null;
+    var right = best.row.lastElementChild;
+    return {
+      row: best.row,
+      right: right && right !== best.row ? right : null,
+      appid: fiberAppid(best.row),
+    };
   }
 
-  const schedule = (() => {
-    let queued = false;
-    return function () {
-      if (queued) return;
-      queued = true;
-      // Timers, not requestAnimationFrame: Steam keeps some web helpers off
-      // screen, and a hidden page never paints a frame.
-      window.setTimeout(() => {
-        queued = false;
-        try {
-          sync();
-        } catch (e) {
-          console.warn("[luatools]", e);
-        }
-      });
-    };
-  })();
+  function findPlaybar() {
+    var leaf = findSizeLeaf();
+    if (leaf) {
+      var fromLeaf = playbarFromLeaf(leaf);
+      if (fromLeaf) return fromLeaf;
+    }
+    return playbarByButtons();
+  }
 
-  const observer = new MutationObserver(schedule);
+  function mountLibraryBadge(pb, appid) {
+    var bar = document.getElementById(BAR_ID);
+    if (!bar || !bar.classList.contains("luatools-bar--library")) {
+      if (bar) bar.remove();
+      bar = document.createElement("div");
+      bar.id = BAR_ID;
+      bar.className = "luatools-bar luatools-bar--library";
+      bar.setAttribute("role", "status");
+      bar.setAttribute("aria-label", "LuaTools");
+      var badge = document.createElement("div");
+      badge.className = "luatools-badge";
+      var ico = document.createElement("span");
+      ico.className = "luatools-ico luatools-ico--mark";
+      ico.innerHTML = BRAND_ICON;
+      badge.appendChild(ico);
+      var lbl = document.createElement("span");
+      lbl.className = "luatools-lbl";
+      lbl.textContent = L.added;
+      badge.appendChild(lbl);
+      bar.appendChild(badge);
+    }
+    bar.dataset.appid = appid;
+    var label = bar.querySelector(".luatools-lbl");
+    if (label && label.textContent !== L.added) label.textContent = L.added;
+    if (bar.parentElement !== pb.row || (pb.right && bar.nextElementSibling !== pb.right)) {
+      if (pb.right && pb.right.parentElement === pb.row) pb.row.insertBefore(bar, pb.right);
+      else pb.row.appendChild(bar);
+    }
+  }
+
+  function removeBar() {
+    var bar = document.getElementById(BAR_ID);
+    if (bar) bar.remove();
+  }
+
+  // The library list is virtualized: decorate the rows currently in the DOM,
+  // and only mark apps that actually have a lua on disk.
+  function sidebarRows() {
+    var rows = [];
+    var grids = document.querySelectorAll(".ReactVirtualized__Grid__innerScrollContainer");
+    for (var i = 0; i < grids.length; i++) {
+      var grid = grids[i];
+      var rect = grid.getBoundingClientRect();
+      if (rect.left > 40 || rect.width > 320) continue;
+      for (var j = 0; j < grid.children.length; j++) {
+        var cell = grid.children[j];
+        if (cell.getAttribute("role") !== "gridcell") continue;
+        rows.push(cell);
+      }
+    }
+    return rows;
+  }
+
+  function syncSidebar() {
+    var rows = sidebarRows();
+    for (var i = 0; i < rows.length; i++) {
+      var cell = rows[i];
+      var span = cell.querySelector("span");
+      if (!span || !span.parentElement) continue;
+      var appid = null;
+      var img = cell.querySelector("img");
+      if (img) {
+        var m = String(img.getAttribute("src") || "").match(/\/assets\/(\d+)\//);
+        if (m) appid = m[1];
+      }
+      if (!appid) appid = fiberAppid(span);
+      if (!appid) continue;
+      requestHas(appid, 15000);
+      decorateRow(span.parentElement, cachedHas(appid) === true);
+    }
+  }
+
+  function decorateRow(parent, lua) {
+    var tag = parent.querySelector(":scope > .luatools-rowtag");
+    if (lua) {
+      if (!tag) {
+        tag = document.createElement("span");
+        tag.className = "luatools-rowtag";
+        tag.textContent = "LUA";
+        tag.title = L.added;
+        tag.setAttribute("aria-label", L.added);
+        parent.appendChild(tag);
+      }
+    } else if (tag) {
+      tag.remove();
+    }
+  }
+
+  function syncShell() {
+    var pb = findPlaybar();
+    if (pb) {
+      var appid = pb.appid || remoteAppid;
+      if (appid) {
+        requestHas(appid, 4000);
+        if (cachedHas(appid) === true) {
+          mountLibraryBadge(pb, String(appid));
+        } else {
+          removeBar();
+        }
+      } else {
+        removeBar();
+      }
+    } else {
+      removeBar();
+    }
+    syncSidebar();
+  }
+
+  // ------------------------------------------------------------------ sync --
+  function sync() {
+    if (!document.body) return;
+    if (storeAppid()) {
+      syncStore();
+      return;
+    }
+    if (isShell()) {
+      syncShell();
+      return;
+    }
+    removeBar();
+  }
+
+  var lastSync = 0;
+  var syncTimer = 0;
+
+  function schedule() {
+    if (syncTimer) return;
+    var wait = Math.max(60, 250 - (Date.now() - lastSync));
+    syncTimer = window.setTimeout(function () {
+      syncTimer = 0;
+      lastSync = Date.now();
+      try {
+        sync();
+      } catch (e) {
+        console.warn("[luatools]", e);
+      }
+    }, wait);
+  }
+
+  var observer = new MutationObserver(schedule);
   observer.observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener("popstate", schedule);
   window.addEventListener("hashchange", schedule);
@@ -719,17 +864,20 @@
   } else {
     schedule();
   }
+
   // Latest selected app from the app's API, refreshed faster than the DOM sync.
   function pollCurrentApp() {
-    rpc("CurrentApp", []).then((res) => {
-      const next = res && res.appid ? String(res.appid) : null;
+    rpc("CurrentApp", []).then(function (res) {
+      var next = res && res.appid ? String(res.appid) : null;
       if (next !== remoteAppid) {
         remoteAppid = next;
         schedule();
       }
     });
   }
-  pollCurrentApp();
-  setInterval(pollCurrentApp, 1000);
+  if (isShell()) {
+    pollCurrentApp();
+    setInterval(pollCurrentApp, 1000);
+  }
   console.log("[luatools] overlay injected");
 })();
